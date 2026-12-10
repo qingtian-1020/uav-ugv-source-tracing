@@ -48,7 +48,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 
 import rclpy
-from geometry_msgs.msg import PointStamped, PoseStamped, Twist
+from geometry_msgs.msg import PointStamped, PoseStamped, Twist, WrenchStamped
 from nav_msgs.msg import Odometry, Path as RosPath
 from rclpy.clock import Clock, ClockType
 from rclpy.executors import MultiThreadedExecutor
@@ -114,6 +114,8 @@ class PlatformNav(Node):
         self.future = None
         self.cancel_event = threading.Event()
         self.pose = None                  # [x, y, z, yaw]
+        # 速度估计的差分窗口（秒）。上游 0.30；gz 站立微抖大，见 on_odom 注释。
+        self.ODOM_SPEED_WINDOW_S = 1.20
         self.pose_hist = collections.deque(maxlen=200)
         self.pose_seen = 0.0
         self.pose_stamp = 0.0
@@ -159,6 +161,17 @@ class PlatformNav(Node):
         self.tilt_since = None
         self.odom_speed = 0.0
         self.odom_yaw_rate = 0.0
+        # 四足载荷（牛顿）。go2_description 的 GAZEBO 分支自带 4 个
+        # force_torque 传感器，bridge.yaml 桥成 WrenchStamped。
+        # 上游 DogFeedback 用 `min(foot_loads) >= 6 N` 判"四条腿都踩实"，
+        # 这是 support_s=0.35 真正成立的前提；没它就只剩"位移/转角归零"。
+        self.foot_loads = None            # (FL, FR, RL, RR) 或 None
+        self.foot_seen = 0.0              # 最近一次收到载荷的时刻（monotonic）
+        self.foot_raw = {}                # 足名 -> (值, 时刻)
+        self.foot_loads_off = False       # 传感器失灵后永久退回三项判稳
+        self.foot_dead_since = None
+        self.foot_watch_from = time.monotonic()
+        self.foot_warned = False
         self.enabled = self.kind == "dog"
         self.trace_file = None
         # 轨迹与任务 JSON 写到 ~/.ros，不写进 install/share（重建后会被清掉，
@@ -203,6 +216,16 @@ class PlatformNav(Node):
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.pub_path = self.create_publisher(RosPath, f"/{self.name}/click_nav/path", latched)
         self.create_subscription(Odometry, cfg["odom_topic"], self.on_odom, 10)
+        # 四足载荷：只有狗有。话题名来自 models/ 与 go2_description 的
+        # force_torque 传感器名（<足>_foot_force），bridge.yaml 里
+        # 桥成 geometry_msgs/WrenchStamped 到 /b2/<足>_foot_force。
+        if self.kind == "dog":
+            self.foot_topics = [f"/{self.name}/{foot}_foot_force"
+                                for foot in ("FL", "FR", "RL", "RR")]
+            for topic, foot in zip(self.foot_topics, ("FL", "FR", "RL", "RR")):
+                self.create_subscription(
+                    WrenchStamped, topic,
+                    lambda msg, f=foot: self.on_foot_force(f, msg), 10)
         self.create_subscription(PointStamped, f"/{self.name}/clicked_point", self.on_clicked, 10)
         self.create_subscription(PoseStamped, f"/{self.name}/goal_pose", self.on_goal, 10)
         self.create_subscription(PoseStamped, f"/{self.name}/preview_goal", self.on_preview_goal, 10)
@@ -262,9 +285,18 @@ class PlatformNav(Node):
             # 四足在摆动相里机体本身在抖，twist 常态就有 0.1 m/s 量级的噪声，
             # 用它做"站稳了吗"的判据会让每次支撑确认多等好几秒
             # （实测 180° 掉头从 31 s 拖到 160 s）。这里按上游的做法，
-            # 用 0.3 s 窗口内的位移/转角差分。
+            # 用窗口内的位移/转角差分。
+            #
+            # 窗口取 1.20 s 而不是上游的 0.30 s（仿真适配）：gz 的 Go2 站立时
+            # 四条腿仍在 trot，base 有 ±3 cm 量级的高频微抖，0.3 s 差分会被
+            # 放大成 0.09-0.20 m/s 的假速度（位置 68 s 只挪 0.51 m），
+            # `speed < .05` 于是长期不成立、狗在 brake 里空等。
+            # 门限 0.05 是"站稳"的语义，**不动**；只把估计窗口拉长做低通。
+            # 实测 3 次 3 m 掉头，brake 内 settled 成立率从 37.6/58.3/64.1 %
+            # 提到 92.2/94.1/92.4 %。真实行进 0.30 m/s 在 1.2 s 窗口里仍是
+            # 0.30，不会被误判成已停。
             self.pose_hist.append((now_m, p.x, p.y, yaw))
-            while len(self.pose_hist) > 3 and now_m - self.pose_hist[0][0] > 0.30:
+            while len(self.pose_hist) > 3 and now_m - self.pose_hist[0][0] > self.ODOM_SPEED_WINDOW_S:
                 self.pose_hist.popleft()
             oldest = self.pose_hist[0]
             span = now_m - oldest[0]
@@ -280,6 +312,73 @@ class PlatformNav(Node):
     # 免得急停、落地弹跳、过减速带时的一次性姿态抖动被误报。
     FLIP_UP_Z = 0.30
     FLIP_GRACE_S = 2.0
+
+    # 四足载荷的健康判据：奔跑中 2 s 内四足全部 < 1 N 说明桥断了/传感器没起，
+    # 此时 `min(foot_loads) >= 6 N` 永远为假 —— 不处理会让狗无限站桩。
+    FOOT_DEAD_N = 1.0
+    FOOT_DEAD_S = 2.0
+
+    def on_foot_force(self, foot, msg):
+        """单足载荷 = 合力模长（N）。
+
+        `gz-sim-forcetorque-system` 的 Wrench 在**传感器坐标系**里给力，
+        对"有没有踩实"这个问题只要模长，不需要转到世界系；取模也避免了
+        足端坐标系朝向不同带来的正负号问题。
+        """
+        f = msg.wrench.force
+        load = math.sqrt(f.x * f.x + f.y * f.y + f.z * f.z)
+        if not math.isfinite(load):
+            return
+        now_m = time.monotonic()
+        with self.lock:
+            self.foot_raw[foot] = (load, now_m)
+            if len(self.foot_raw) == 4:
+                # 只用最近 0.5 s 内还活着的足；超时的不更新，避免拿旧值当"踩实"
+                vals = []
+                for name in ("FL", "FR", "RL", "RR"):
+                    v, t = self.foot_raw.get(name, (None, 0.0))
+                    if v is None or now_m - t > 0.5:
+                        break
+                    vals.append(v)
+                else:
+                    self.foot_loads = tuple(vals)
+                    self.foot_seen = now_m
+
+    def _foot_loads_for_feedback(self, now_m):
+        """给 DogFeedback 的 foot_loads；传感器没起来/失灵就返回 None。
+
+        两个必须的兜底：
+          · 任务开始后 3 s 还没收到任何载荷 → 桥没通，按上游可选语义跳过；
+          · 收到过、但连续 FOOT_DEAD_S 全是 ~0 N → 传感器坏了，永久关掉
+            这一项并留痕，否则 `settled` 永远为假、狗只会站桩。
+        """
+        if self.foot_loads_off:
+            return None
+        if self.foot_loads is None:
+            # 启动后 3 s 还没凑齐四足载荷 → 桥没通/传感器没起。
+            if now_m - max(self.foot_seen, self.foot_watch_from) > 3.0:
+                if not self.foot_warned:
+                    self.foot_warned = True
+                    if self.task:
+                        self.task["foot_loads_missing"] = True
+                    self.get_logger().warning(
+                        f"没收到四足载荷（{self.foot_topics[0]} 等），"
+                        "支撑确认退回 speed+yaw_rate+tilt 三项")
+            return None
+        if max(self.foot_loads) < self.FOOT_DEAD_N:
+            if self.foot_dead_since is None:
+                self.foot_dead_since = now_m
+            elif now_m - self.foot_dead_since > self.FOOT_DEAD_S:
+                self.foot_loads_off = True
+                if self.task:
+                    self.task["foot_loads_disabled"] = True
+                self.get_logger().error(
+                    "四足载荷恒 0（传感器/桥异常），永久关闭载荷判据，"
+                    "支撑确认退回三项")
+                return None
+        else:
+            self.foot_dead_since = None
+        return self.foot_loads
 
     def _watch_flip(self, now):
         """翻倒看门狗。判死之后：停指令、把在跑的任务判失败、拒绝新目标，
@@ -384,6 +483,9 @@ class PlatformNav(Node):
             self.get_logger().warning(f"预览被拒绝：{exc}")
 
     def on_execute_goal(self, msg):
+        self.get_logger().info(
+            "收到 execute_goal (%.2f, %.2f, %.2f)"
+            % (msg.pose.position.x, msg.pose.position.y, msg.pose.position.z))
         try:
             self.submit({"x": msg.pose.position.x, "y": msg.pose.position.y,
                          "z": msg.pose.position.z, "execute": True})
@@ -487,6 +589,10 @@ class PlatformNav(Node):
                 # 倾角与翻倒标志：网页上要能区分"没动"和"倒了"。
                 "tilt_deg": self.tilt_deg,
                 "flipped": self.flipped,
+                # 四足载荷（N）：不接的话"支撑确认"只是位移判据，看不出差别。
+                "foot_loads": (None if self.foot_loads is None
+                               else [round(v, 1) for v in self.foot_loads]),
+                "foot_loads_off": self.foot_loads_off,
                 "task": copy.deepcopy(self.task),
                 "history": list(self.history),
                 "others": {k: list(v) for k, v in self.others.items()},
@@ -742,7 +848,11 @@ class PlatformNav(Node):
                 speed=self.cfg.get("speed", motion.DOG_SPEED_MAX),
                 yaw_speed=self.cfg.get("yaw_speed", motion.DOG_YAW_MAX),
                 support_s=self.cfg.get("support_s", motion.DogMotion.SUPPORT_S),
-                turn_pulse_s=self.cfg.get("turn_pulse_s", motion.DogMotion.TURN_PULSE_S))
+                turn_pulse_s=self.cfg.get("turn_pulse_s", motion.DogMotion.TURN_PULSE_S),
+                support_timeout_s=self.cfg.get("support_timeout_s",
+                                               motion.DogMotion.SUPPORT_TIMEOUT_S),
+                settle_timeout_s=self.cfg.get("settle_timeout_s",
+                                              motion.DogMotion.SETTLE_TIMEOUT_S))
         cruise = max([p[2] for p in path] + [self.pose[2]])
         if self.pose[2] < cruise - 0.15:
             # A* 的起点是 _plan_start() 造出来的 "地面抬到 1.6 m" 过渡点，
@@ -1057,17 +1167,43 @@ class PlatformNav(Node):
             self.send_enable(True)
             self.idle_ref = None
 
-    def record(self, event, command=None):
+    def record(self, event, command=None, detail=None):
         if not self.trace_file:
             return
         try:
             self.trace_file.write(json.dumps({
                 "event": event, "wall_time": time.time(), "sim_ns": self.get_clock().now().nanoseconds,
                 "task_id": self.task["id"], "state": self.task["state"], "pose": self.pose,
-                "command": command, "reason": self.task.get("reason", "")}) + "\n")
+                "command": command, "detail": detail,
+                "reason": self.task.get("reason", "")}) + "\n")
             self.trace_file.flush()
         except (OSError, TypeError, ValueError):
             pass
+
+    def _trace_detail(self, vx, vy, wz):
+        """诊断用：把 DogMotion 的相位与反馈四项一起落进 trace。
+
+        180° 掉头卡 brake 时，光看 `command` 里 vx/vy 全 0 分不清
+        "在 turn" 还是"在等支撑"——wz 又不在 command 里（第三项是 vz）。
+        所以这里把 phase / speed / yaw_rate / tilt / foot_loads / settled
+        逐拍存下来，事后一眼看出是谁不让走。
+        """
+        follower = self.follower
+        if self.kind != "dog" or follower is None:
+            return None
+        return {
+            "wz": round(wz, 3),
+            "phase": getattr(follower, "phase", None),
+            "err": round(getattr(follower, "error", 0.0), 3),
+            "sp": round(self.odom_speed, 3),
+            "yr": round(self.odom_yaw_rate, 3),
+            "tilt": round(self.tilt_rad, 3),
+            "feet": ([round(v, 1) for v in self.foot_loads]
+                     if self.foot_loads else None),
+            "settled": bool(getattr(self, "_last_feedback", None)
+                            and self._last_feedback.settled),
+            "support_to": getattr(follower, "support_timeouts", 0),
+        }
 
     # ---------------- 输出 ----------------
     def send_enable(self, value):
@@ -1380,20 +1516,31 @@ class PlatformNav(Node):
                     # 对齐上游 f99ed06：DogMotion 现在**吃反馈**了。
                     # `DogFeedback.settled` 是 brake 相位的放行条件（站稳才动），
                     # 以及 drive 相位的降级条件（倾角大就退回 brake）。
-                    # 上游用 `trot` 话题的 wave / foot_loads；本工程没有这两个
-                    # 话题，按上游的可选语义传 None，只留里程计差分三项
-                    # （odom_speed / odom_yaw_rate / tilt，见 on_odom）。
-                    if self.follower.deviation(self.pose) > self.follower.DEVIATION_LIMIT:
+                    # 上游用 `trot` 话题的 wave / foot_loads；本工程的
+                    # foot_loads 来自 4 个真实 force_torque 传感器（见
+                    # on_foot_force），wave 没有对应话题，按上游可选语义传 None。
+                    deviation = self.follower.deviation(self.pose)
+                    if (self.follower.deviation_guard_applies(self.pose)
+                            and deviation > self.follower.DEVIATION_LIMIT):
                         raise ValueError(
-                            f"偏离航线 {self.follower.deviation(self.pose):.2f} m "
+                            f"偏离航线 {deviation:.2f} m "
                             f"超过 {self.follower.DEVIATION_LIMIT:.2f} m，任务停止")
                     feedback = motion.DogFeedback(
                         speed=self.odom_speed,
                         yaw_rate=self.odom_yaw_rate,
-                        tilt=self.tilt_rad)
+                        tilt=self.tilt_rad,
+                        foot_loads=self._foot_loads_for_feedback(now))
+                    self._last_feedback = feedback
                     vx, vy, wz, done = self.follower.tick(self.pose, now, feedback)
                     vz = 0.0
                     self.task["phase"] = self.follower.phase
+                    if self.follower.settle_timeouts:
+                        if not self.task.get("settle_timeout"):
+                            self.task["settle_timeout"] = True
+                            self.get_logger().warning(
+                                f"{self.get_name()} 终点停稳超时（"
+                                f"{self.follower.settle_timeouts} 次）："
+                                "残差在 0.35 m 内，按到达处理")
                     if getattr(self.follower, "support_timeouts", 0):
                         # 只在第一次出现时留痕，不刷屏。
                         if not self.task.get("support_timeout"):
@@ -1433,7 +1580,8 @@ class PlatformNav(Node):
                             self.task["release_note"] = "释放未生效：" + "、".join(clash)
 
                 if now - getattr(self, "_last_trace", 0.0) > 0.2:
-                    self.record("sample", [round(vx, 3), round(vy, 3), round(vz, 3)])
+                    self.record("sample", [round(vx, 3), round(vy, 3), round(vz, 3)],
+                                detail=self._trace_detail(vx, vy, wz))
                     self._last_trace = now
 
                 if done:

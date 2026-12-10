@@ -46,15 +46,34 @@ Unitree `Inputs` + PX4 Offboard 位置设定点。执行层不同，但**运动�
    负号（`return 0., -self.turn_direction*self.yaw_speed`）。本工程
    `dog_cmd_adapter.py` 已把 angular.z 反成 rx，所以这里**去掉负号**，
    直接用误差本身的符号。照抄上游符号会让狗朝反方向拧。
-3) **`settled` 缺两个可选输入**。上游 `wave`（步态相位，来自 `trot` 话题
-   data[1]）和 `foot_loads`（4 条腿接触力，data[15:19]）本工程都没有，
-   按上游的可选语义传 None（`DogFeedback.settled` 里 `is None` 即跳过）。
-   等于用 `speed + yaw_rate + tilt` 三项判稳 —— 比上游略宽，但不会误判"在走"。
-4) **支撑确认有 3 s 超时放行**（`SUPPORT_TIMEOUT_S`，本工程新增）。
-   上游真机踩地踏实，0.35 s 必到；gz 的四足是理想接触，急停余振可能让
-   `settled` 长期为假，一旦如此狗会**站着不动 30 s 然后报错**。
-   超时后强行进 turn/drive，并在 `DogMotion.support_timeouts` 留痕。
-   这是"最坏退回旧行为"的保险，不是放宽运动门限。
+3) **`foot_loads` 已接上真实传感器**（2026-12-10）。`go2_description` 的
+   GAZEBO 分支里本来就有 4 个 `force_torque` 传感器（`FL/FR/RL/RR_foot_force`，
+   见 `gazebo.xacro` 的 `foot_force` 块），由 `gz-sim-forcetorque-system` 发布，
+   经 `bridge.yaml` 桥成 `geometry_msgs/WrenchStamped` 到 `/b2/<足>_foot_force`。
+   取合力模长当该腿载荷，于是上游那句 `min(foot_loads) >= 6 N`（四条腿都踩实）
+   真正生效。`wave`（步态相位）仍然没有 —— gz 不发 trot 话题，按上游的可选
+   语义传 None。
+   **传感器失灵不许把狗冻住**：节点每拍检查四足载荷，若奔跑中持续 2 s
+   全部 < 1 N（说明桥断了/传感器没起），自动退回"三项判稳"并留痕
+   `task["foot_loads_disabled"]`。
+   **这一项按"至少三足踩实"判，不是上游的"四足全踩"**（仿真适配）。
+   上游真机 turn 结束会切回 standing 姿态，四足全踩成立；gz 走
+   `VelocityControl` 没有这个切换，狗始终是 trot 姿态，对角腿必然卸载
+   （实测 turn 中四足载荷 `[104.4, 19.3, 29.8, 0.4]` N，RR 近 0）。
+   照抄 `min(foot_loads) >= 6` 的结果是 `settled` 长期为假 → 狗 133 s 里
+   一直零速站定、偏航只被"挤"转 133° 就被导航超时判失败（2026-12-10 实测）。
+   改成"载荷最大的 3 条腿里最轻的那条也 ≥6 N"（`FOOT_LOAD_MIN_FEET=3`）后，
+   同一任务 105–129 s 稳定成功、倾角峰值 7.3–9.6°，全程未顶 17° 保护门限。
+   判据阈值本身没降（仍是 6 N），只是不再要求"同时四足"。
+4) **支撑确认有 8 s 超时放行**（`SUPPORT_TIMEOUT_S`，本工程新增）。
+   上游真机踩地踏实，0.35 s 必到；gz 的四足是理想接触 + 4 m/s 风场里
+   机体本来就在微动，`settled` 偶尔会长时间为假，一旦如此狗会**站着不动
+   然后报错**。超时后强行进 turn/drive，并在 `DogMotion.support_timeouts`
+   留痕。这是"最坏退回旧行为"的保险，不是放宽运动门限。
+   终点停稳（`settle_at`）同样加了 `SETTLE_TIMEOUT_S`：2026-12-10 实测
+   狗已停在目标 0.22 m 内、指令全 0，却因 `settled` 迟迟不成立而干等 45 s，
+   最后被"偏离航线"误杀（漂移把残差顶到 0.61 m）。超时后残差仍 < 0.35 m
+   就判完成，并留痕 `settle_timeouts`。
 5) **无人机速度指令改前馈+阻尼**（见 `FlightFollower`）。
    上游把 `TrajectorySetpoint.position` 交给 PX4 位置环（P + 速度环 + 加速度
    前馈，等效位置增益 ≈1/s）。本工程执行层只吃 `Twist`，旧实现用
@@ -62,21 +81,41 @@ Unitree `Inputs` + PX4 Offboard 位置设定点。执行层不同，但**运动�
    到点必过冲再拉回，实测 pitch 峰峰 23.4°、51% 时间在刹车，就是"点头"。
    新实现按上游位置环的语义拆开：`v = 轨迹解析速度 + k*(设定点−实测)`，
    k≈0.9（与本工程 `_hold` 同量级，已验证稳定），到点不过冲。
-6) **狗的 `DEVIATION_LIMIT` 放宽到 0.60**（上游 0.30）。gz 的 Go2 步态横摆
-   比真机大（实测侧向摆幅 ~0.2 m），0.30 会在正常直行时误报。只拦事故级偏移。
-7) **两个定时参数按执行层标定**（`turn_pulse_s` / `support_s`）。
-   代码默认仍是上游的 0.40 s / 0.35 s，配置文件可覆盖，理由是这两个数字
-   都是 unitree_guide 的产物、不是算法意图：
-   · `turn_pulse_s=0.40`：上游 `turn_until = now + .40` 对应
-     `trot_yaw_max=0.10`，即**一次转向额度只允许转 4°**（`turn_budget` 回充）。
-     本工程 gz `VelocityControl` 没有额度限制，0.35 rad/s 连续转实测倾角峰值
-     仅 5.4°（保护门限 14°），所以按同样的"分段确认"结构把单次额度放宽到 0.8 s
-     （≈13°/次），180° 掉头从 30 个周期降到 15 个。
-   · `support_s=0.35`：上游靠 `foot_loads`（4 条腿 ≥6 N）判"踩实了"，真机
-     重心转移要 0.35 s。本工程没有接触力，`settled` 只剩里程计差分三项，
-     实测 0.10–0.15 s 就归零，所以标定 0.12 s。
-   两项都只是**执行层标定**，不是放宽安全门限（tilt 门限、速度上限、
-   偏离保护一律不动）。
+6) **狗的 `DEVIATION_LIMIT` 是 0.60，而且只在「离终点还远」时生效**。
+   上游硬编码 `.30`；gz 的 Go2 步态横摆比真机大（实测侧向摆幅 ~0.2 m），
+   0.30 会在正常直行时误报，所以取 0.60。
+   **2026-12-10 查明的真问题不是阈值太紧，而是判据用错了地方**：
+   `deviation()` 算的是"到整条折线的最短距离"，而狗停在终点 0.22 m 内时，
+   这个量等于"到终点的残差" —— 风把它吹漂 0.5 m 就会顶到 0.60，于是
+   一条**已经到达**的任务被判"偏离航线"失败（实测 3f49fc56：最终位姿
+   距目标 0.616 m、指令全 0）。所以加 `deviation_guard_applies()`：
+   停稳阶段、以及距终点 < `DEVIATION_NEAR_TARGET_M` 时不启用这条保护。
+   阈值本身**不放宽**（放宽只会把"早停"改成"晚停"，偏差一点没减小）。
+7) **两个定时参数回到上游值**（`turn_pulse_s` / `support_s`）。
+   上一版把它们标定成 0.8 s / 0.12 s，理由是"gz 没有接触力、也没有
+   `turn_budget` 限幅"。2026-12-10 对照上游 f99ed06 后发现这个标定
+   正是 180° 掉头侧翻的根因：上游是"转 2.3°、停 0.35 s 把重心放回去"
+   （占空比 53%），我们变成"转 12.8°、停 0.12 s"（占空比 87%），
+   侧倾来不及回落，一个周期一个台阶堆到 18°+。
+   现在恢复上游节奏：
+   · `turn_pulse_s=0.40`（上游同值）
+   · `support_s=0.35`（上游同值；接上 foot_loads 后语义也对齐了）
+   · `yaw_speed` 由 `platforms*.json` 给 0.18 rad/s（上游 `trot_yaw_max=0.10`
+     是 unitree_guide 的物理上限，gz 速度接口能到 0.35）。0.24 实测把倾角
+     推到 19.8°、顶穿 17° 保护门限，故取 0.18
+   180° 掉头因此从 ~15 个周期变成 ~44 个，耗时从 29 s 涨到 ~35 s ——
+   这是"不翻车"的代价，不是退化。
+   **为什么最后定在 0.18，而不是"再快一点"**（2026-12-10 两次对照，同一
+   v4 场景、同一 b2 节点、同为 3 m 掉头任务）：
+     yaw_speed 0.18 → 129.3 s 成功，残差 0.32 m，倾角峰值  9.6°，brake 65%
+     yaw_speed 0.24 → 117.8 s 成功，残差 0.20 m，倾角峰值 19.8°，brake 69%
+   只快 9%，倾角却翻倍并越过 17° 保护门限。原因是 turn 后狗还有
+   0.15–0.25 m/s 的滑行尾巴，`settled` 的 `speed<.05` 必须等它停下 ——
+   这段是物理，砍不掉；而抬 yaw_speed 在缩短 turn 的同时把倾角一起抬上去。
+   所以 180° 掉头在 gz 里就是 ~130 s 的量级：不是算法退步，是执行层
+   （理想接触 + 无站立刚度保持）的代价。上游真机 29 s 靠的是 unitree_guide
+   的姿态保持 + `turn_budget`，本工程没有这两样。
+8) **偏离/停稳之外再加一条 `settle` 超时**，见差异 4。
 """
 import math
 from dataclasses import dataclass
@@ -143,11 +182,22 @@ class DogFeedback:
     wave: tuple | None = None
     foot_loads: tuple | None = None
 
+    # 仿真适配（本工程新增）。上游 click_nav_core.py:405 是 min(foot_loads) >= 6.
+    # 即"四条腿全踩实"；本工程改成"载荷最大的 FOOT_LOAD_MIN_FEET 条腿里，
+    # 最轻的那条也 >= FOOT_LOAD_MIN_N"，默认就是"至少三足踩实"。
+    FOOT_LOAD_MIN_N = 6.0
+    FOOT_LOAD_MIN_FEET = 3
+
     @property
     def settled(self):
+        feet_ok = True
+        if self.foot_loads is not None:
+            ranked = sorted(self.foot_loads, reverse=True)
+            k = min(self.FOOT_LOAD_MIN_FEET, len(ranked))
+            feet_ok = ranked[k - 1] >= self.FOOT_LOAD_MIN_N
         return (self.speed < .05 and abs(self.yaw_rate) < .12 and self.tilt < .13
                 and (self.wave is None or self.wave == (0., 1., 1., 1., 1.))
-                and (self.foot_loads is None or min(self.foot_loads) >= 6.))
+                and feet_ok)
 
 
 class DogMotion:
@@ -187,16 +237,22 @@ class DogMotion:
     YAW_DAMP = .15            # 偏航率阻尼系数
     # --- 本工程差异（见文件头） ---
     DEVIATION_LIMIT = .60
-    SUPPORT_TIMEOUT_S = 3.0
+    # 距终点小于这个距离就不再拿 deviation 当事故判据：那一段的 deviation
+    # 恒等于"到终点的残差"，风吹漂一点就会被误杀（差异 6）。
+    DEVIATION_NEAR_TARGET_M = 1.0
+    SUPPORT_TIMEOUT_S = 8.0
+    SETTLE_TIMEOUT_S = 8.0
 
     def __init__(self, path, target, now, speed=DOG_SPEED_MAX, yaw_speed=DOG_YAW_MAX,
                  support_s=SUPPORT_S, turn_pulse_s=TURN_PULSE_S,
-                 support_timeout_s=SUPPORT_TIMEOUT_S, **_legacy):
+                 support_timeout_s=SUPPORT_TIMEOUT_S,
+                 settle_timeout_s=SETTLE_TIMEOUT_S, **_legacy):
         self.speed = min(float(speed), DOG_SPEED_MAX)
         self.yaw_speed = max(0.02, min(float(yaw_speed), DOG_YAW_CEILING))
         self.support_s = max(0.05, float(support_s))
         self.turn_pulse_s = max(0.10, float(turn_pulse_s))
         self.support_timeout_s = max(0.0, float(support_timeout_s))
+        self.settle_timeout_s = max(0.0, float(settle_timeout_s))
         # **_legacy 吞掉旧版配置里的 turn_gap_s / after_gap_s：
         # 那两个静默段是给 unitree_guide 的 turn_budget 回充用的，f99ed06 已由
         # `brake` 里的支撑确认取代。留着不报错，但不再参与任何判断。
@@ -219,6 +275,8 @@ class DogMotion:
         self.steering = False
         self.settle_at = None
         self.support_timeouts = 0
+        self.settle_timeouts = 0
+        self.error = 0.0
         self.progress_at, self.progress_pose = now, None
         length = sum(math.dist(a, b) for a, b in zip(self.points[:-1], self.points[1:]))
         # 上游按 0.08 m/s 的爬行速度 + 每航点 50 s 留量。
@@ -246,7 +304,15 @@ class DogMotion:
         if self.settle_at is not None:
             stable = self.confirm_support(now, feedback)
             if stable < .4 or now - self.settle_at < self.SETTLE_S:
-                return self._out(yaw, 0.0, 0.0)
+                # 本工程差异 4)：停稳阶段也要有出口。不设的话，`settled` 一旦
+                # 长期为假（风场里机体微动 / 传感器失灵），狗就零速干等到
+                # deadline，期间被风吹漂，最后反而被"偏离航线"判失败。
+                if now - self.settle_at < self.settle_timeout_s:
+                    return self._out(yaw, 0.0, 0.0)
+                if math.dist(position, self.target) >= self.SETTLE_ERR:
+                    return self._out(yaw, 0.0, 0.0)
+                self.settle_timeouts += 1
+                return self._out(yaw, 0.0, 0.0, done=True)
             if math.dist(position, self.target) >= self.SETTLE_ERR:
                 raise ValueError("停稳后距目标仍超过 0.35 m")
             return self._out(yaw, 0.0, 0.0, done=True)
@@ -268,6 +334,7 @@ class DogMotion:
 
         aim = self.lookahead(position, point)
         error = wrap(math.atan2(aim[1] - y, aim[0] - x) - yaw)
+        self.error = error        # 只给 trace 留痕，不参与任何判断
 
         # ---- turn：定时脉冲（上游 453-458） ----
         if self.phase == "turn":
@@ -339,6 +406,20 @@ class DogMotion:
         """当前位置离航线的横向距离（上游 503-505）。"""
         return min((segment_distance(pose[:2], a, b)
                     for a, b in zip(self.points[:-1], self.points[1:])), default=0.0)
+
+    def deviation_guard_applies(self, pose):
+        """这条保护现在该不该生效（差异 6）。
+
+        `deviation()` 是"到整条折线的最短距离"。执行末端有一个几何上的必然：
+        当机器人已经越过最后一段的终点附近时，"到折线的距离"就等于
+        "到终点的残差"，任何原地漂移都会被读成"偏离航线"。所以：
+          · 已经进入停稳阶段（settle_at 已置）→ 不再当事故；
+          · 距终点 < DEVIATION_NEAR_TARGET_M → 不判（这一段本来就允许
+            横向误差，终点接受半径才是唯一判据）。
+        """
+        if self.settle_at is not None:
+            return False
+        return math.dist(pose[:2], self.target) > self.DEVIATION_NEAR_TARGET_M
 
 
 # =====================================================================

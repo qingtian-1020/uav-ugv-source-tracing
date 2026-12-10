@@ -86,6 +86,38 @@
   gz_type_name: "gz.msgs.Model"
   direction: GZ_TO_ROS
 
+# ---- 四足载荷（只服务运动内核的"站稳"判据）----
+# go2_description 的 GAZEBO 分支里 4 个脚各有一个 force_torque 传感器
+# （gazebo.xacro 的 foot_force 块 -> <sensor name="FL_foot_force" type="force_torque">），
+# gz-sim-forcetorque-system 把它们发成 gz.msgs.Wrench，话题名就是 SDF 里的
+# <topic>（不带前导斜杠时 gz 解析成 /FL_foot_force）。这里桥成
+# geometry_msgs/WrenchStamped，节点取 force 的模长当该腿载荷（牛顿）。
+# 上游 DogFeedback 用 min(foot_loads)>=6 N 判"四条腿都踩实"，
+# 少了这四路就只能靠位移差分，支撑确认的时标（0.35 s）也就没有依据。
+- ros_topic_name: "/b2/FL_foot_force"
+  gz_topic_name: "/FL_foot_force"
+  ros_type_name: "geometry_msgs/msg/WrenchStamped"
+  gz_type_name: "gz.msgs.Wrench"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/b2/FR_foot_force"
+  gz_topic_name: "/FR_foot_force"
+  ros_type_name: "geometry_msgs/msg/WrenchStamped"
+  gz_type_name: "gz.msgs.Wrench"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/b2/RL_foot_force"
+  gz_topic_name: "/RL_foot_force"
+  ros_type_name: "geometry_msgs/msg/WrenchStamped"
+  gz_type_name: "gz.msgs.Wrench"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/b2/RR_foot_force"
+  gz_topic_name: "/RR_foot_force"
+  ros_type_name: "geometry_msgs/msg/WrenchStamped"
+  gz_type_name: "gz.msgs.Wrench"
+  direction: GZ_TO_ROS
+
 - ros_topic_name: "/uav1/odom"
   gz_topic_name: "/uav1/odom"
   ros_type_name: "nav_msgs/msg/Odometry"

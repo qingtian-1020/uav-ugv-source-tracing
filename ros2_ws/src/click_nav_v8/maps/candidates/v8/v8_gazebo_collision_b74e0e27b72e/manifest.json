@@ -1,0 +1,63 @@
+{
+  "map_id": "v8_gazebo_collision_b74e0e27b72e",
+  "version": "v8_static_b74e0e27b72e",
+  "map_source": "gazebo_collision",
+  "scene": "v8",
+  "generator": "click_nav_v8/mapctl.py build",
+  "created": "2026-12-09T20:56:40",
+  "cell_m": 0.3,
+  "origin": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "shape": [
+    340,
+    340,
+    36
+  ],
+  "frame": "map",
+  "world": "chemical_plant",
+  "fence": [
+    0.0,
+    100.0,
+    0.0,
+    100.0
+  ],
+  "spawn": [
+    43.0,
+    3.0,
+    0.35
+  ],
+  "ground_band_m": [
+    0.15,
+    0.9
+  ],
+  "n_prims": 91,
+  "known_grid": {
+    "file": "maps/candidates/v8/v8_gazebo_collision_b74e0e27b72e/known.bin",
+    "sha256": "b74e0e27b72e6f03b21439cf7c46b65c4521db1adff79a8ae70d247e999d9a9a",
+    "bytes": 4161600
+  },
+  "ground_grid": {
+    "file": "maps/candidates/v8/v8_gazebo_collision_b74e0e27b72e/ground.bin",
+    "sha256": "ffeaa37b57b0912b947692ac09f492e8336f6715a13c81f973a591dd6ba62b6c",
+    "bytes": 115600
+  },
+  "safety_guard": {
+    "file": "maps/candidates/v8/v8_gazebo_collision_b74e0e27b72e/safety_guard.npz",
+    "sha256": "15bb73d5a3dc16451c52858c856cdcd6a35921afd86c87d81a5ea00cf15128e2",
+    "depth": 3,
+    "dog_radius_m": 0.35,
+    "uav_radius_m": 0.65
+  },
+  "source_geometry": "worlds/v8_geometry.json",
+  "source_sha256": "0153071b8bcfcfd91bdf53433e02bc8306d9cf676b0dfef8893b0f2f5beabba3",
+  "prims_digest": "1e766920a870a99e6c46810e321b2b1c6e0c38ccdb5b1ecaecf3389e42f9ce18",
+  "world_file": {
+    "file": "worlds/chemical_plant_v8_gz.world",
+    "sha256": "9a4c4eeeda9608fc71d0ec6cf8d731602ab6377eb96422f782265a8b68897a5d"
+  },
+  "geometry_source": "world",
+  "geometry_prims": 91
+}

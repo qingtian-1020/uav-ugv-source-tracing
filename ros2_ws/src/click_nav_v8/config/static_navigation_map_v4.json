@@ -1,10 +1,10 @@
 {
-  "map_id": "v4_gazebo_collision_aa2875b1b66e",
-  "version": "v4_static_aa2875b1b66e",
+  "map_id": "v4_gazebo_collision_75923758e585",
+  "version": "v4_static_75923758e585",
   "map_source": "gazebo_collision",
   "scene": "v4",
   "generator": "click_nav_v8/mapctl.py build",
-  "created": "2026-12-10T00:03:39",
+  "created": "2026-12-10T20:44:27",
   "cell_m": 0.3,
   "origin": [
     -52.0,
@@ -35,18 +35,18 @@
   ],
   "n_prims": 55,
   "known_grid": {
-    "file": "maps/candidates/v4/v4_gazebo_collision_aa2875b1b66e/known.bin",
-    "sha256": "aa2875b1b66ec5cdb2917099c6ecbe7ee5e4cb96385d6515a42f758003d408bc",
+    "file": "maps/candidates/v4/v4_gazebo_collision_75923758e585/known.bin",
+    "sha256": "75923758e5858c5d8ceccb637148751c35135ac987d26abb51c772f9461cc9ff",
     "bytes": 3313296
   },
   "ground_grid": {
-    "file": "maps/candidates/v4/v4_gazebo_collision_aa2875b1b66e/ground.bin",
-    "sha256": "4479dadbcc00efd50ce21ab304f11bee06de4a6af89459a13decac45d55948dc",
+    "file": "maps/candidates/v4/v4_gazebo_collision_75923758e585/ground.bin",
+    "sha256": "835a06246a27dca3affdae3a7034a1bf7205bd4b573f1e92b0217783e2bc978e",
     "bytes": 92036
   },
   "safety_guard": {
-    "file": "maps/candidates/v4/v4_gazebo_collision_aa2875b1b66e/safety_guard.npz",
-    "sha256": "5a3c3453ea398065ca1a40869b539fa94d8268accb3242d3d98cbd274a607df7",
+    "file": "maps/candidates/v4/v4_gazebo_collision_75923758e585/safety_guard.npz",
+    "sha256": "72c6c9d8f334fa4a39e590fb9127cf10629f1b744a136b334dcf0331ac204a2d",
     "depth": 3,
     "dog_radius_m": 0.35,
     "uav_radius_m": 0.65
@@ -59,5 +59,70 @@
     "sha256": "960da72eb6d5c6472f482848276e2df0848a68340376724ad950b3b14ae9ec48"
   },
   "geometry_source": "geometry_json",
-  "geometry_prims": 55
+  "geometry_prims": 55,
+  "connectivity": {
+    "method": "erode(radius) -> flood(spawn) -> dilate(radius)",
+    "seed": [
+      -4.0,
+      -6.0,
+      0.45
+    ],
+    "dog_radius_m": 0.65,
+    "uav_radius_m": 0.95,
+    "results": {
+      "dog": {
+        "cells_free": 82939,
+        "cells_kept": 82834,
+        "cells_dropped": 105,
+        "dropped_pct": 0.13,
+        "radius_m": 0.65,
+        "kept_ratio": 0.9987,
+        "dropped_pockets": 33,
+        "pockets": [
+          {
+            "cells": 8
+          },
+          {
+            "cells": 8
+          },
+          {
+            "cells": 4
+          },
+          {
+            "cells": 3
+          },
+          {
+            "cells": 3
+          }
+        ]
+      },
+      "drone": {
+        "cells_free": 3096663,
+        "cells_kept": 3005725,
+        "cells_dropped": 90938,
+        "dropped_pct": 2.94,
+        "radius_m": 0.95,
+        "kept_ratio": 0.9706,
+        "dropped_pockets": 21,
+        "pockets": [
+          {
+            "cells": 62648
+          },
+          {
+            "cells": 13076
+          },
+          {
+            "cells": 5776
+          },
+          {
+            "cells": 5728
+          },
+          {
+            "cells": 3190
+          }
+        ],
+        "seed_layer": 4
+      }
+    }
+  }
 }

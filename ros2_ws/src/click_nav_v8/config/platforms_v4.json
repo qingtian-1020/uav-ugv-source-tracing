@@ -27,10 +27,12 @@
         "ground_layer_index": 1,
         "planning_height": 0.5
       },
-      "yaw_speed": 0.28,
+      "yaw_speed": 0.18,
       "tilt_limit": 0.3,
-      "support_s": 0.12,
-      "turn_pulse_s": 0.8
+      "support_s": 0.35,
+      "turn_pulse_s": 0.4,
+      "support_timeout_s": 8.0,
+      "settle_timeout_s": 8.0
     },
     "uav1": {
       "kind": "drone",

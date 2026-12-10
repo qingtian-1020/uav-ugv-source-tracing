@@ -4,7 +4,7 @@
   "map_source": "gazebo_collision",
   "scene": "v4",
   "generator": "click_nav_v8/mapctl.py build",
-  "created": "2026-12-09T23:48:13",
+  "created": "2026-12-10T00:03:39",
   "cell_m": 0.3,
   "origin": [
     -52.0,
@@ -58,6 +58,6 @@
     "file": "worlds/chemical_plant_v4_gz.world",
     "sha256": "960da72eb6d5c6472f482848276e2df0848a68340376724ad950b3b14ae9ec48"
   },
-  "geometry_source": "world",
+  "geometry_source": "geometry_json",
   "geometry_prims": 55
 }

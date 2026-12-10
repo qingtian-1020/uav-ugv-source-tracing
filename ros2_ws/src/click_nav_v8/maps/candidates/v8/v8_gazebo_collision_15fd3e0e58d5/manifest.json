@@ -1,0 +1,128 @@
+{
+  "map_id": "v8_gazebo_collision_15fd3e0e58d5",
+  "version": "v8_static_15fd3e0e58d5",
+  "map_source": "gazebo_collision",
+  "scene": "v8",
+  "generator": "click_nav_v8/mapctl.py build",
+  "created": "2026-12-10T20:41:45",
+  "cell_m": 0.3,
+  "origin": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "shape": [
+    340,
+    340,
+    36
+  ],
+  "frame": "map",
+  "world": "chemical_plant",
+  "fence": [
+    0.0,
+    100.0,
+    0.0,
+    100.0
+  ],
+  "spawn": [
+    43.0,
+    3.0,
+    0.35
+  ],
+  "ground_band_m": [
+    0.15,
+    0.9
+  ],
+  "n_prims": 91,
+  "known_grid": {
+    "file": "maps/candidates/v8/v8_gazebo_collision_15fd3e0e58d5/known.bin",
+    "sha256": "15fd3e0e58d58b8793e9dc7ca2731e2e84066c0d3387cf0261aa1a8874665f94",
+    "bytes": 4161600
+  },
+  "ground_grid": {
+    "file": "maps/candidates/v8/v8_gazebo_collision_15fd3e0e58d5/ground.bin",
+    "sha256": "94be2a0d81c7d1b24980ea8f9b72be9449c688a00a6d0d5b45f4b1b0b819bc44",
+    "bytes": 115600
+  },
+  "safety_guard": {
+    "file": "maps/candidates/v8/v8_gazebo_collision_15fd3e0e58d5/safety_guard.npz",
+    "sha256": "155e99a6dd2d9815714aac3f274b6989c9d278ad1f38b1e695185f6ab0fba456",
+    "depth": 3,
+    "dog_radius_m": 0.35,
+    "uav_radius_m": 0.65
+  },
+  "source_geometry": "worlds/v8_geometry.json",
+  "source_sha256": "0153071b8bcfcfd91bdf53433e02bc8306d9cf676b0dfef8893b0f2f5beabba3",
+  "prims_digest": "1e766920a870a99e6c46810e321b2b1c6e0c38ccdb5b1ecaecf3389e42f9ce18",
+  "world_file": {
+    "file": "worlds/chemical_plant_v8_gz.world",
+    "sha256": "9a4c4eeeda9608fc71d0ec6cf8d731602ab6377eb96422f782265a8b68897a5d"
+  },
+  "geometry_source": "geometry_json",
+  "geometry_prims": 91,
+  "connectivity": {
+    "method": "erode(radius) -> flood(spawn) -> dilate(radius)",
+    "seed": [
+      43.0,
+      3.0,
+      0.35
+    ],
+    "dog_radius_m": 0.65,
+    "uav_radius_m": 0.95,
+    "results": {
+      "dog": {
+        "cells_free": 100690,
+        "cells_kept": 96720,
+        "cells_dropped": 3970,
+        "dropped_pct": 3.94,
+        "radius_m": 0.65,
+        "kept_ratio": 0.9606,
+        "dropped_pockets": 39,
+        "pockets": [
+          {
+            "cells": 3828
+          },
+          {
+            "cells": 21
+          },
+          {
+            "cells": 21
+          },
+          {
+            "cells": 3
+          },
+          {
+            "cells": 3
+          }
+        ]
+      },
+      "drone": {
+        "cells_free": 3861588,
+        "cells_kept": 3775132,
+        "cells_dropped": 86456,
+        "dropped_pct": 2.24,
+        "radius_m": 0.95,
+        "kept_ratio": 0.9776,
+        "dropped_pockets": 58,
+        "pockets": [
+          {
+            "cells": 75708
+          },
+          {
+            "cells": 2081
+          },
+          {
+            "cells": 1356
+          },
+          {
+            "cells": 1292
+          },
+          {
+            "cells": 830
+          }
+        ],
+        "seed_layer": 4
+      }
+    }
+  }
+}

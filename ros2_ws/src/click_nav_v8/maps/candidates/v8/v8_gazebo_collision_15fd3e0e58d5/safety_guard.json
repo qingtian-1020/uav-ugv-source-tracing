@@ -1,0 +1,310 @@
+{
+  "version": "map_guard_v1",
+  "method": "signed-distance 1-Lipschitz lower bound + adaptive subdivision",
+  "depth": 3,
+  "dog_radius_m": 0.35,
+  "uav_radius_m": 0.65,
+  "ground_band_m": [
+    0.15,
+    0.9
+  ],
+  "world_sha256": "9a4c4eeeda9608fc71d0ec6cf8d731602ab6377eb96422f782265a8b68897a5d",
+  "geometry_sha256": "0153071b8bcfcfd91bdf53433e02bc8306d9cf676b0dfef8893b0f2f5beabba3",
+  "prims_digest": "1e766920a870a99e6c46810e321b2b1c6e0c38ccdb5b1ecaecf3389e42f9ce18",
+  "safety_guard_sha256": "155e99a6dd2d9815714aac3f274b6989c9d278ad1f38b1e695185f6ab0fba456",
+  "results": {
+    "dog": {
+      "cells": 96720,
+      "dangerous": 3958,
+      "unproven": 414,
+      "proved": 92348,
+      "witnesses": [
+        {
+          "grid_index": [
+            2,
+            4
+          ],
+          "clearance_m": 0.25
+        },
+        {
+          "grid_index": [
+            2,
+            5
+          ],
+          "clearance_m": 0.25
+        },
+        {
+          "grid_index": [
+            2,
+            6
+          ],
+          "clearance_m": 0.25
+        },
+        {
+          "grid_index": [
+            2,
+            7
+          ],
+          "clearance_m": 0.25
+        },
+        {
+          "grid_index": [
+            2,
+            8
+          ],
+          "clearance_m": 0.25
+        },
+        {
+          "grid_index": [
+            2,
+            9
+          ],
+          "clearance_m": 0.25
+        }
+      ],
+      "min_clearance_m": 0.14999999999999997
+    },
+    "drone": {
+      "cells": 2945280,
+      "dangerous": 200177,
+      "unproven": 5981,
+      "proved": 2739122,
+      "witnesses": [
+        {
+          "grid_index": [
+            2,
+            4
+          ],
+          "clearance_m": 0.25,
+          "k": 4
+        },
+        {
+          "grid_index": [
+            2,
+            5
+          ],
+          "clearance_m": 0.25,
+          "k": 4
+        },
+        {
+          "grid_index": [
+            2,
+            6
+          ],
+          "clearance_m": 0.25,
+          "k": 4
+        },
+        {
+          "grid_index": [
+            2,
+            7
+          ],
+          "clearance_m": 0.25,
+          "k": 4
+        },
+        {
+          "grid_index": [
+            2,
+            8
+          ],
+          "clearance_m": 0.25,
+          "k": 4
+        },
+        {
+          "grid_index": [
+            2,
+            9
+          ],
+          "clearance_m": 0.25,
+          "k": 4
+        },
+        {
+          "grid_index": [
+            2,
+            4
+          ],
+          "clearance_m": 0.25,
+          "k": 5
+        },
+        {
+          "grid_index": [
+            2,
+            5
+          ],
+          "clearance_m": 0.25,
+          "k": 5
+        }
+      ],
+      "layers": {
+        "k4": {
+          "cells": 97013,
+          "dangerous": 8719,
+          "unproven": 429,
+          "proved": 87865
+        },
+        "k5": {
+          "cells": 97078,
+          "dangerous": 8520,
+          "unproven": 293,
+          "proved": 88265
+        },
+        "k6": {
+          "cells": 97088,
+          "dangerous": 7461,
+          "unproven": 293,
+          "proved": 89334
+        },
+        "k7": {
+          "cells": 97096,
+          "dangerous": 6815,
+          "unproven": 321,
+          "proved": 89960
+        },
+        "k8": {
+          "cells": 98992,
+          "dangerous": 8470,
+          "unproven": 273,
+          "proved": 90249
+        },
+        "k9": {
+          "cells": 103017,
+          "dangerous": 10443,
+          "unproven": 898,
+          "proved": 91676
+        },
+        "k10": {
+          "cells": 104655,
+          "dangerous": 10371,
+          "unproven": 477,
+          "proved": 93807
+        },
+        "k11": {
+          "cells": 104657,
+          "dangerous": 6598,
+          "unproven": 283,
+          "proved": 97776
+        },
+        "k12": {
+          "cells": 104657,
+          "dangerous": 5108,
+          "unproven": 342,
+          "proved": 99207
+        },
+        "k13": {
+          "cells": 104649,
+          "dangerous": 5100,
+          "unproven": 242,
+          "proved": 99307
+        },
+        "k14": {
+          "cells": 104579,
+          "dangerous": 5330,
+          "unproven": 242,
+          "proved": 99007
+        },
+        "k15": {
+          "cells": 104501,
+          "dangerous": 5252,
+          "unproven": 242,
+          "proved": 99007
+        },
+        "k16": {
+          "cells": 104205,
+          "dangerous": 4956,
+          "unproven": 242,
+          "proved": 99007
+        },
+        "k17": {
+          "cells": 104205,
+          "dangerous": 4936,
+          "unproven": 242,
+          "proved": 99027
+        },
+        "k18": {
+          "cells": 104885,
+          "dangerous": 5784,
+          "unproven": 330,
+          "proved": 98771
+        },
+        "k19": {
+          "cells": 104885,
+          "dangerous": 5628,
+          "unproven": 240,
+          "proved": 99017
+        },
+        "k20": {
+          "cells": 104559,
+          "dangerous": 4704,
+          "unproven": 240,
+          "proved": 99615
+        },
+        "k21": {
+          "cells": 108701,
+          "dangerous": 20434,
+          "unproven": 142,
+          "proved": 88125
+        },
+        "k22": {
+          "cells": 107657,
+          "dangerous": 19468,
+          "unproven": 68,
+          "proved": 88121
+        },
+        "k23": {
+          "cells": 95777,
+          "dangerous": 2348,
+          "unproven": 2,
+          "proved": 93427
+        },
+        "k24": {
+          "cells": 111553,
+          "dangerous": 17988,
+          "unproven": 2,
+          "proved": 93563
+        },
+        "k25": {
+          "cells": 111553,
+          "dangerous": 17752,
+          "unproven": 0,
+          "proved": 93801
+        },
+        "k26": {
+          "cells": 111553,
+          "dangerous": 1332,
+          "unproven": 138,
+          "proved": 110083
+        },
+        "k27": {
+          "cells": 111553,
+          "dangerous": 1332,
+          "unproven": 0,
+          "proved": 110221
+        },
+        "k28": {
+          "cells": 111553,
+          "dangerous": 1332,
+          "unproven": 0,
+          "proved": 110221
+        },
+        "k29": {
+          "cells": 111553,
+          "dangerous": 1332,
+          "unproven": 0,
+          "proved": 110221
+        },
+        "k30": {
+          "cells": 111553,
+          "dangerous": 1332,
+          "unproven": 0,
+          "proved": 110221
+        },
+        "k31": {
+          "cells": 111553,
+          "dangerous": 1332,
+          "unproven": 0,
+          "proved": 110221
+        }
+      }
+    }
+  }
+}

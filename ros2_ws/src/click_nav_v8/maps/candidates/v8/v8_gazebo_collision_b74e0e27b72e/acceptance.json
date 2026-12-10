@@ -1,0 +1,34 @@
+{
+  "version": "map_acceptance_v1",
+  "scene": "v8",
+  "map_id": "v8_gazebo_collision_b74e0e27b72e",
+  "checked_at": "2026-12-09T20:57:07",
+  "thresholds": {
+    "plan_success_min": 0.95,
+    "plan_p90_max_s": 2.0,
+    "unknown_in_fence_max": 0.05,
+    "reachable_free_min": 0.9
+  },
+  "thresholds_overridden": [],
+  "checks": {
+    "contract_ok": true,
+    "contract_issues": [],
+    "guard_shape_ok": true,
+    "guard_only_on_free": true,
+    "guard_cells": 6679,
+    "guard_share_of_free_pct": 6.63,
+    "unknown_in_fence_pct": 0.0,
+    "coverage_ok": true,
+    "free_in_fence_pct": 90.26,
+    "spawn_ok": true,
+    "plan_targets": 30,
+    "plan_success_pct": 100.0,
+    "plan_p90_s": 0.571,
+    "plan_max_s": 1.244,
+    "plan_failures_sample": [],
+    "plan_ok": true,
+    "reachable_free_pct": 97.22,
+    "reachable_ok": true
+  },
+  "pass": true
+}

@@ -28,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import map_build, map_guard, map_registry, map_verify, world_prims
+from . import map_build, map_connect, map_guard, map_registry, map_verify, world_prims
 
 
 def _pkg_root(explicit=""):
@@ -87,7 +87,7 @@ def _profiles(root, spec, platforms=None):
 
 def _emit(root, spec, *, states, ground, prims, geometry, world, name, cell,
           origin, shape, fence, depth, map_source, imported_from=None, sources=None,
-          extra=None, acceptance_policy=None):
+          extra=None, acceptance_policy=None, connectivity=True, seed=None):
     root = Path(root)
     t0 = time.time()
     dog, uav = _profiles(root, spec)
@@ -98,6 +98,32 @@ def _emit(root, spec, *, states, ground, prims, geometry, world, name, cell,
     hi = min(nz, int(uav.get("z_ceiling_index", nz)))
     if hi <= lo:
         lo, hi = 0, nz
+
+    # ---- 连通性过滤（必须在 build_guard 之前）----
+    # 空壳建筑内部"没碰撞体 => 标 free"，但机器人的规划半径过不去。
+    # 这里以 spawn 为种子在"膨胀后可通行"的自由空间上泛洪，把泛洪之外的
+    # free 改成 unknown；随之 blocked = inflate(states != 1) 会自动封住它们，
+    # 而 GridMap 一行不用改。v4（adopt）与 v8（build）走的是同一条路径。
+    conn = None
+    seed_xyz = None
+    if connectivity:
+        if seed:
+            seed_xyz = seed
+        elif spec.get("spawn"):
+            seed_xyz = spec["spawn"]
+        else:
+            raise ValueError(
+                f"场景 {spec.get('scene')} 没有 spawn，无法做连通性过滤："
+                "在 map_registry.json 里补 spawn，或传 --seed x,y,z / --no-connectivity")
+        # 狗的 profile 用的是 planning radius（0.65），无人机也用 planning radius：
+        # 判"走不到"必须按真正规划的半径，不能用物理半径。
+        states, ground, conn = map_connect.apply_to_map(
+            states, ground, spawn=seed_xyz, origin=origin, cell=cell,
+            dog_radius=float(dog.get("radius", 0.65)),
+            uav_radius=float(uav.get("radius", 0.95)),
+            uav_layers=(lo, hi),
+            vertical_radius=dog.get("vertical_radius"),
+            min_keep_ratio=0.5)
 
     print(f"[mapctl] 净空证明  depth={depth} dog_r={dog_r} uav_r={uav_r} layers=[{lo},{hi})")
     built = map_guard.build_guard(states, ground, prims, cell, origin,
@@ -169,6 +195,14 @@ def _emit(root, spec, *, states, ground, prims, geometry, world, name, cell,
             meta.setdefault(key, val)
     if acceptance_policy:
         meta["acceptance_policy"] = acceptance_policy
+    if conn:
+        # 连通性过滤的账要留在资产上：改了多少格、种子在哪、留了几块坑。
+        # 下次有人问"这张图为什么建筑内部是 unknown"，看这个字段就够。
+        meta["connectivity"] = {"method": "erode(radius) -> flood(spawn) -> dilate(radius)",
+                                "seed": [float(v) for v in (seed_xyz or [])],
+                                "dog_radius_m": float(dog.get("radius", 0.65)),
+                                "uav_radius_m": float(uav.get("radius", 0.95)),
+                                "results": conn}
 
     map_registry.write_json(cdir / "manifest.json", meta)
     print(f"[mapctl] {map_id}  ({time.time() - t0:.1f}s)  -> {cdir}")
@@ -229,6 +263,8 @@ def cmd_build(args):
                  geometry=str(geo_path), world=args.world or spec.get("world"),
                  name=args.name or args.scene, cell=cell, origin=origin, shape=shape,
                  fence=fence, depth=args.depth, map_source="gazebo_collision",
+                 connectivity=not args.no_connectivity,
+                 seed=_parse_vec(args.seed, 3) if args.seed else None,
                  extra={"geometry_source": "world" if args.from_world else "geometry_json",
                         "geometry_prims": info.get("n_prims")})
 
@@ -269,6 +305,8 @@ def cmd_adopt(args):
                  name=args.name or args.scene, cell=cell, origin=origin,
                  shape=[nx, ny, nz], fence=fence, depth=args.depth,
                  map_source="imported_binary", imported_from=args.imported_from,
+                 connectivity=not args.no_connectivity,
+                 seed=_parse_vec(args.seed, 3) if args.seed else None,
                  extra=extra, acceptance_policy=_policy(args))
 
 
@@ -335,6 +373,10 @@ def main(argv=None):
     b.add_argument("--allow-unknown", type=float, default=None,
                    help="覆盖验收里的厂区 unknown 上限（默认 0.05）")
     b.add_argument("--policy-note", default="", help="为什么放宽阈值，写进清单")
+    b.add_argument("--no-connectivity", action="store_true",
+                   help="跳过「不可达 free 改 unknown」这一步（仅供对照，别用于交付）")
+    b.add_argument("--seed", default="",
+                   help="连通性泛洪的种子 x,y,z（默认取注册表里的 spawn）")
     b.set_defaults(func=cmd_build)
 
     a = sub.add_parser("adopt", help="给已有的二进制图补净空证明")
@@ -353,6 +395,9 @@ def main(argv=None):
     a.add_argument("--allow-unknown", type=float, default=None,
                    help="导入图的厂区 unknown 上限（上游 static11 有未扫角落）")
     a.add_argument("--policy-note", default="", help="为什么放宽阈值，写进清单")
+    a.add_argument("--no-connectivity", action="store_true",
+                   help="跳过「不可达 free 改 unknown」这一步（仅供对照）")
+    a.add_argument("--seed", default="", help="连通性泛洪的种子 x,y,z（默认 spawn）")
     a.set_defaults(func=cmd_adopt)
 
     v = sub.add_parser("verify", help="跑验收（只验不切）")

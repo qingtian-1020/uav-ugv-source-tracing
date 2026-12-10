@@ -160,12 +160,15 @@ _tests/probe_*.py
 _tests/__pycache__/
 
 # ---------- 地图候选 ----------
-# 每次改 world 几何都会重扫一份候选栅格（每个 3~10M）。只保留 maps/candidates
-# 里被 config/static_navigation_map_v*.json 引用的那两个，其余是历史试验。
-ros2_ws/src/click_nav_v8/maps/candidates/v4/v4_gazebo_collision_198f31895aec/
-ros2_ws/src/click_nav_v8/maps/candidates/v4/v4_gazebo_collision_6a20c6976d28/
-ros2_ws/src/click_nav_v8/maps/candidates/v4/v4_gazebo_collision_aa2875b1b66e/
-ros2_ws/src/click_nav_v8/maps/candidates/v8/v8_gazebo_collision_b74e0e27b72e/
+# 每次改 world 几何都会重扫一份候选栅格（每个 3~4M）。候选**全部入仓**：
+# 导航加载时 map_verify 会按清单校验 known/ground/safety_guard 的 sha，
+# 少一个文件就 fatal 拒绝启动。
+# 历史教训（2026-12-10）：这里曾按 map_id 精确列了 4 条排除规则，本意是
+# "只留生效的那两个"，但地图后来重扫过，列表里那 4 个恰好变成了**当前生效**
+# 的那两个 —— 推上 GitHub 的仓库缺 known.bin，队友 clone 下来直接
+# "地图契约校验失败"。所以这里不再写任何 map_id。
+# 淘汰旧候选请用 `python3 -m click_nav_v8.mapctl list --scene v4` 看清谁在用，
+# 再手工删目录；生效版与 .prev（回滚用）必须留着。
 
 # ---------- 调参日志 / 大包 ----------
 *.bag
@@ -175,3 +178,6 @@ ros2_ws/src/click_nav_v8/maps/candidates/v8/v8_gazebo_collision_b74e0e27b72e/
 # scripts/release/make_release.sh 的输出。
 # 注意必须锚定根目录：写成 release/ 会连 scripts/release/ 一起忽略掉。
 /release/
+
+# 诊断/探针工作区（复现脚本已收进 _tests/dog_uturn/）
+/_probe/
