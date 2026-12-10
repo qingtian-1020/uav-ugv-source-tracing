@@ -55,7 +55,7 @@ third_party/gaden/gaden_common/third_party/gaden_gui/
 # 没有它 gaden_common/CMakeLists.txt:12 的 add_subdirectory 直接失败，
 # gaden_player / gaden_environment / gaden_preprocessing 全线编不出来 —— 也就没有 /odor_value。
 # 因此随仓分发；4 个嵌套子模块（DDA / compute / yaml-cpp / glm）已去掉 .git 指针、按普通文件入仓。
-# 许可证边界见 README「许可证」一节：本工程代码 Apache-2.0，这两个目录各自沿用上游许可证。
+# 许可证边界见 README「许可证」一节：本工程代码作者保留权利，这两个目录各自沿用上游许可证。
 
 # gaden_ws/src 只是 9 个指向 third_party/gaden 的软链，要保留（纯文本）
 !gaden_ws/src/

@@ -27,33 +27,29 @@ python3 -m venv ~/.venv-colcon && ~/.venv-colcon/bin/pip install colcon-common-e
 export PATH=$HOME/.venv-colcon/bin:$PATH
 ```
 
-## 2. 三步跑起来
+## 2. 两步跑起来
 
 ```bash
 git clone https://github.com/qingtian-1020/uav-ugv-source-tracing.git
 cd uav-ugv-source-tracing
 
-# ① 取扩散算法内核（GPL-3.0，不随仓库分发，约 60 M）
-bash scripts/fetch_gaden_core.sh
-
-# ② 编 GADEN（10 个包）
+# ① 编 GADEN（10 个包）—— 算法内核 gaden_core 已随仓库分发，不需联网再取
 source /opt/ros/jazzy/setup.bash
 cd gaden_ws && colcon build --symlink-install && cd ..
 
-# ③ 编本工程（9 个包）
+# ② 编本工程（9 个包）
 cd ros2_ws && colcon build --symlink-install && cd ..
 ```
 
-> **① 卡住怎么办**：GitHub 在国内经常 TLS 中断。三条出路，任选一条——
-> `export https_proxy=http://127.0.0.1:7890` 后重跑；
-> 或 `GADEN_CORE_URL=https://<镜像>/gaden_core.git bash scripts/fetch_gaden_core.sh`；
-> 或在能上网的机器上 clone 好，把整个目录拷到
-> `third_party/gaden/gaden_common/third_party/gaden_core`。
-> 脚本检测到已有内容会直接跳过。
+> **gaden_core 是什么**：GADEN 的扩散算法内核（MAPIRlab 论文里那套烟丝/丝状体模型的 C++ 实现，
+> GPL-3.0），不是第三方溯源算法。`gaden_common/CMakeLists.txt` 第 12 行 `add_subdirectory` 直接引用它，
+> 缺了它 `gaden_player` / `gaden_environment` / `gaden_preprocessing` 全编不出来，`/odor_value` 也就不存在。
+> 所以它连源码带 `LICENSE` 原文一起进了仓库（`third_party/gaden/gaden_common/third_party/gaden_core/`），
+> 4 个嵌套子模块（DDA / compute / yaml-cpp / glm）也已去掉 `.git` 指针、按普通文件入仓。
+> **clone 完直接编，全程不需要联网。**
 >
-> **不装它会怎样**：`gaden_common` 的 `add_subdirectory` 失败，连带
-> `gaden_player` / `gaden_environment` / `gaden_filament_simulator` /
-> `gaden_preprocessing` 全编不出来，`/odor_value` 不存在，也就没有羽流。
+> `scripts/fetch_gaden_core.sh` 仍保留，只在想换内核版本时用（按锁定 commit `1a20e35` 重取，
+> 会自动改写子模块地址；检测到目录已有内容则跳过）。
 
 ## 3. 启动
 
@@ -88,7 +84,8 @@ bash _tests/stop_all.sh       # 停机，逐 pattern 核对残留与端口
 ```
 ros2_ws/src/          本工程 9 个 ROS 2 包（click_nav_v8 / plume_bringup / plume_panel / ...）
 gaden_ws/src/         10 个软链，指向 third_party/gaden 与 third_party/olfaction_msgs
-third_party/gaden/    GADEN 源码（LGPL-3.0），已打两处 patch，可直接 colcon build
+third_party/gaden/    GADEN 仿真外壳（LGPL-3.0），已打两处 patch，可直接 colcon build
+  └ gaden_common/third_party/gaden_core/  扩散算法内核（GPL-3.0），随仓分发
 worlds/               v4 / v8 的 SDF 世界 + 几何 json（只保留这两套）
 models/               Go2（两套腿）与 x500_base 模型
 gaden_projects/       预计算羽流：353 帧 @ 2 s，gaden_player 播的就是它
@@ -117,12 +114,20 @@ GZ_GL_MODE=llvmpipe   # GPU 被占或驱动异常时保命
 
 | 目录 | 许可证 | 说明 |
 |---|---|---|
-| `third_party/gaden/` | LGPL-3.0 | 上游 [MAPIRlab/gaden](https://github.com/MAPIRlab/gaden) @ `ccb02e9` |
-| `third_party/olfaction_msgs/` | GPL-3.0（见其 `package.xml`） | 上游 [MAPIRlab/olfaction_msgs](https://github.com/MAPIRlab/olfaction_msgs) @ `ros2` 分支 |
-| gaden_core（**不在仓库内**） | GPL-3.0 | 由 `scripts/fetch_gaden_core.sh` 按 commit `1a20e35` 现取 |
-| 其余自有代码 | 作者保留权利 | 未声明开源许可证 |
+| `third_party/gaden/` | LGPL-3.0 | 上游 [MAPIRlab/gaden](https://github.com/MAPIRlab/gaden) @ `ccb02e9`；`gaden_gui` 已注释（它会联网拉 imgui） |
+| └ `gaden_common/third_party/gaden_core/` | **GPL-3.0** | 上游 [MAPIRlab/gaden_core](https://github.com/MAPIRlab/gaden_core) @ `1a20e35`，扩散算法内核 |
+| └ `gaden_core/third_party/{DDA,compute,yaml-cpp,libbsc}` | 各自许可证 | 原文就在各目录的 `LICENSE*`（yaml-cpp MIT / compute BSL-1.0 / glm MIT 等） |
+| `third_party/olfaction_msgs/` | GPL-3.0 | 上游 [MAPIRlab/olfaction_msgs](https://github.com/MAPIRlab/olfaction_msgs) @ `ros2` 分支，4 个 msg |
+| 其余自有代码（`ros2_ws` / `gaden_projects` / `worlds` / `models` / `cfd` / `scripts`） | 作者保留权利 | 未声明开源许可证，不得再分发 |
 
-GADEN 与本工程之间只通过 ROS 服务/话题调用（独立进程），不做静态链接。
+**许可证边界，三条要说清：**
+
+1. **本工程代码不会被 GPL 浗染**：本工程节点与 GADEN 只通过 ROS 2 话题/服务交互，
+   各自独立进程，属于文件级聚合，不静态链接。
+2. **GADEN 编出来的二进制是 GPL-3.0**：`gaden_common` 把 `gaden_core` 作为源码 `add_subdirectory` 并链接，
+   所以 `gaden_player` 等可执行文件整体按 GPL-3.0 分发。要把编译好的镜像/二进制给别人，
+   必须附带对应源码 —— 源码就在本仓，符合要求。
+3. **只 clone 本仓、不分发**：内部研究和赛事演示不需要额外动作，保留 `LICENSE` 原文即可。
 
 ## 7. 已知问题
 
