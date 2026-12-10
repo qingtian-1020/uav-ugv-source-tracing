@@ -1,0 +1,19 @@
+# Playback scene: the three sources are played simultaneously by
+# gaden_player.  Colours are the ones required by the scenario:
+#   S1 H2S  RED      S2 NH3  BLUE      S3 SO2  GREEN
+# Regenerate with scripts/v8/set_scene_loop_v8.py after every re-run:
+# `to` must match the last snapshot, `from` must sit after the plume is
+# mature (iteration 0 is the empty field), and loop is false so playback
+# stops (holds) when the release time is up.
+playback_initial_iteration: 30
+playback_loop:
+  loop: false
+  from: 30
+  to: 352
+simulations:
+  - sim: sim_s1_h2s
+    gas_color: [1.00, 0.15, 0.15]
+  - sim: sim_s2_nh3
+    gas_color: [0.15, 0.40, 1.00]
+  - sim: sim_s3_so2
+    gas_color: [0.15, 0.80, 0.30]

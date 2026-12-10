@@ -1,0 +1,94 @@
+{
+  "_comment": "click_nav_v8 平台注册表。新增一架无人机只需在这里加一项，节点、网页、规划器都不用改。",
+  "map": {
+    "metadata": "config/static_navigation_map_v8.json"
+  },
+  "platforms": {
+    "b2": {
+      "kind": "dog",
+      "label": "Go2 机器狗",
+      "port": 8766,
+      "model": "go2_unitree",
+      "odom_topic": "/b2/odom",
+      "cmd_topic": "/b2/cmd_vel",
+      "cmd_topic_raw": "/b2/cmd_vel_raw",
+      "enable_topic": null,
+      "speed": 0.3,
+      "vertical_speed": 0.0,
+      "dims": 2,
+      "cmd_frame": "body",
+      "min_gap": 1.3,
+      "color": "#2e7d32",
+      "profile": {
+        "radius": 0.65,
+        "physical_radius": 0.35,
+        "vertical_radius": 0.3,
+        "ground_mode": true,
+        "ground_layer_index": 1,
+        "planning_height": 0.5
+      },
+      "yaw_speed": 0.28,
+      "tilt_limit": 0.3,
+      "support_s": 0.12,
+      "turn_pulse_s": 0.8
+    },
+    "uav1": {
+      "kind": "drone",
+      "label": "无人机 A",
+      "port": 8767,
+      "model": "uav1",
+      "odom_topic": "/uav1/odom",
+      "cmd_topic": "/uav1/cmd_vel",
+      "cmd_topic_raw": "/uav1/cmd_vel_raw",
+      "enable_topic": "/uav1/enable",
+      "speed": 0.6,
+      "vertical_speed": 0.4,
+      "dims": 3,
+      "cmd_frame": "body",
+      "min_gap": 1.5,
+      "color": "#1565c0",
+      "profile": {
+        "radius": 0.95,
+        "physical_radius": 0.65,
+        "z_floor_index": 4,
+        "z_ceiling_index": 32,
+        "goal_z_range": [
+          1.2,
+          9.3
+        ],
+        "planning_height": 6.0
+      },
+      "position_gain": 0.9,
+      "vertical_gain": 1.2
+    },
+    "uav2": {
+      "kind": "drone",
+      "label": "无人机 B",
+      "port": 8768,
+      "model": "uav2",
+      "odom_topic": "/uav2/odom",
+      "cmd_topic": "/uav2/cmd_vel",
+      "cmd_topic_raw": "/uav2/cmd_vel_raw",
+      "enable_topic": "/uav2/enable",
+      "speed": 0.6,
+      "vertical_speed": 0.4,
+      "dims": 3,
+      "cmd_frame": "body",
+      "min_gap": 1.5,
+      "color": "#6a1b9a",
+      "profile": {
+        "radius": 0.95,
+        "physical_radius": 0.65,
+        "z_floor_index": 4,
+        "z_ceiling_index": 32,
+        "goal_z_range": [
+          1.2,
+          9.3
+        ],
+        "planning_height": 6.0
+      },
+      "position_gain": 0.9,
+      "vertical_gain": 1.2
+    }
+  }
+}

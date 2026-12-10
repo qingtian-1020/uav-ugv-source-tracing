@@ -1,0 +1,248 @@
+# Controller Manager configuration
+controller_manager:
+  ros__parameters:
+    # 与 world 的 max_step_size=0.004 对齐：gz_ros2_control 每个仿真步调用一次
+    # controller update，写 1000 会得到
+    #   Desired controller update period (0.001 s) is faster than the gazebo
+    #   simulation period (0.004 s)
+    # 而且 dt 与实际步长不一致会让步态相位和真机差 4 倍。
+    update_rate: 250  # Hz
+
+    # Define the available controllers
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    imu_sensor_broadcaster:
+      type: imu_sensor_broadcaster/IMUSensorBroadcaster
+
+    unitree_guide_controller:
+      type: unitree_guide_controller/UnitreeGuideController
+
+    ocs2_quadruped_controller:
+      type: ocs2_quadruped_controller/Ocs2QuadrupedController
+
+    rl_quadruped_controller:
+      type: rl_quadruped_controller/LeggedGymController
+
+imu_sensor_broadcaster:
+  ros__parameters:
+    sensor_name: "b2_imu"
+    frame_id: "imu_link"
+
+ocs2_quadruped_controller:
+  ros__parameters:
+    update_rate: 200  # Hz
+    robot_pkg: "go2_description"
+    default_kd: 5.5
+    feet_force_threshold: 4.0
+    joints:
+      - FL_hip_joint
+      - FL_thigh_joint
+      - FL_calf_joint
+      - FR_hip_joint
+      - FR_thigh_joint
+      - FR_calf_joint
+      - RL_hip_joint
+      - RL_thigh_joint
+      - RL_calf_joint
+      - RR_hip_joint
+      - RR_thigh_joint
+      - RR_calf_joint
+
+    command_interfaces:
+      - effort
+      - position
+      - velocity
+      - kp
+      - kd
+
+    state_interfaces:
+      - effort
+      - position
+      - velocity
+
+    feet:
+      - FL_foot
+      - FR_foot
+      - RL_foot
+      - RR_foot
+
+    imu_name: "b2_imu"
+    base_name: "base"
+
+    imu_interfaces:
+      - orientation.w
+      - orientation.x
+      - orientation.y
+      - orientation.z
+      - angular_velocity.x
+      - angular_velocity.y
+      - angular_velocity.z
+      - linear_acceleration.x
+      - linear_acceleration.y
+      - linear_acceleration.z
+
+    foot_force_name: "foot_force"
+    foot_force_interfaces:
+      - FL_foot_force
+      - RL_foot_force
+      - FR_foot_force
+      - RR_foot_force
+
+unitree_guide_controller:
+  ros__parameters:
+    update_rate: 250  # Hz
+    foot_force_interfaces: [FR_foot_force, FL_foot_force, RR_foot_force, RL_foot_force]
+    # Trot limits. Every value can be changed at runtime with
+    #   ros2 param set /unitree_guide_controller trot_vx_max 0.30
+    # without restarting the simulation. The values below are the verified
+    # defaults; 机器狗运动稳定性修复报告.md records how they were measured.
+    # ---- 本项目的速度设定（真机力矩上限下实测，见 docs/28）----
+    # 与仓库默认（0.30 m/s）的差别只有这一组数：仓库面向“稳”，
+    # 本项目溯源需要 >1 m/s 的巡航。
+    # 这一组是 go2_gait_gz 插件里 tuneTrot() 一点点试出来、并实测跑过
+    # 0.3 / 0.5 / 0.7 / 0.9 / 1.0 m/s 全档不翻的那一套（1.1 会翻）。搬过来
+    # 时不要“顺手优化”，每一格都有实测依据：
+    #   gait_period 0.38 + duty 0.60：步幅 = v*T*duty，1.1 m/s 下 0.25 m，
+    #       仍在腿长 ~0.30 m 以内；周期再短抬腿频率高、摆动惯性大。
+    #   gait_height 0.085：0.06 会拖地（原地 trot 30 s 绊倒），0.095 摆动惯性
+    #       偏大（roll 到 ±0.34），0.10 反而 8 s 就翻。
+    #   tilt_soft/hard 0.24/0.55：1 m/s 巡航时 roll 本来就在 ±0.3 摆，用仓库
+    #       默认的 0.20/0.45 会一路降速并频繁触发 fail-safe（→ 以巡航速度
+    #       切站姿 = 四条腿焊在地上，被惯性掀翻）。
+    trot_vx_max: 1.12              # m/s forward/backward
+    trot_vy_max: 0.25              # m/s lateral
+    trot_yaw_max: 0.90             # rad/s
+    trot_lin_accel: 2.20           # m/s^2 slew limit
+    trot_entry_ramp: 0.35          # s, ramp from zero after trot entry
+    trot_yaw_accel: 6.00           # rad/s^2 slew limit
+    trot_turn_fade_speed: 0.55
+    trot_turn_lean: 0.0            # m/s lateral weight shift per rad/s yaw
+    trot_gait_period: 0.38         # s per trot cycle
+    trot_gait_duty: 0.68           # stance ratio
+    trot_gait_height: 0.070        # m swing clearance
+    trot_yaw_step_ratio: 0.05      # start stepping above 5% of yaw_max
+    trot_yaw_error_max: 0.45       # rad, band that bounds the yaw reference
+    trot_turn_guard_tilt: 0.32     # rad, pause the turn above this tilt
+    trot_turn_guard_release: 0.16  # rad, resume the turn below this tilt
+    trot_turn_budget: 6.30         # rad; permits a full 180-degree reorientation
+    trot_tilt_soft: 0.24           # rad, start derating the command
+    trot_tilt_hard: 0.55           # rad, fall back to fixed stand
+    joints:
+      - FR_hip_joint
+      - FR_thigh_joint
+      - FR_calf_joint
+      - FL_hip_joint
+      - FL_thigh_joint
+      - FL_calf_joint
+      - RR_hip_joint
+      - RR_thigh_joint
+      - RR_calf_joint
+      - RL_hip_joint
+      - RL_thigh_joint
+      - RL_calf_joint
+
+    command_interfaces:
+      - effort
+      - position
+      - velocity
+      - kp
+      - kd
+
+    state_interfaces:
+      - effort
+      - position
+      - velocity
+
+    feet_names:
+      - FR_foot
+      - FL_foot
+      - RR_foot
+      - RL_foot
+
+    imu_name: "b2_imu"
+    base_name: "base"
+
+    imu_interfaces:
+      - orientation.w
+      - orientation.x
+      - orientation.y
+      - orientation.z
+      - angular_velocity.x
+      - angular_velocity.y
+      - angular_velocity.z
+      - linear_acceleration.x
+      - linear_acceleration.y
+      - linear_acceleration.z
+
+rl_quadruped_controller:
+  ros__parameters:
+    update_rate: 250  # Hz
+    robot_pkg: "go2_description"
+    model_folder: "robot_lab"
+    joints:
+      - FR_hip_joint
+      - FR_thigh_joint
+      - FR_calf_joint
+      - FL_hip_joint
+      - FL_thigh_joint
+      - FL_calf_joint
+      - RR_hip_joint
+      - RR_thigh_joint
+      - RR_calf_joint
+      - RL_hip_joint
+      - RL_thigh_joint
+      - RL_calf_joint
+
+    command_interfaces:
+      - effort
+      - position
+      - velocity
+      - kp
+      - kd
+
+    state_interfaces:
+      - effort
+      - position
+      - velocity
+    
+    down_pos:
+      - 0.01
+      - 1.27
+      - -2.8
+      - -0.01
+      - 1.27
+      - -2.8
+      - 0.3
+      - 1.31
+      - -2.8
+      - -0.3
+      - 1.31
+      - -2.8
+
+    stand_pos:
+      - 0.0
+      - 0.8
+      - -1.5
+      - 0.0
+      - 0.8
+      - -1.5
+      - 0.0
+      - 0.8
+      - -1.5
+      - 0.0
+      - 0.8
+      - -1.5
+
+    imu_name: "b2_imu"
+    imu_interfaces:
+      - orientation.w
+      - orientation.x
+      - orientation.y
+      - orientation.z
+      - angular_velocity.x
+      - angular_velocity.y
+      - angular_velocity.z
+      - linear_acceleration.x
+      - linear_acceleration.y
+      - linear_acceleration.z

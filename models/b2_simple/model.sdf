@@ -1,0 +1,124 @@
+<?xml version="1.0" ?>
+<!--
+  b2_simple: placeholder quadruped standing in for the Unitree B2.
+
+  Deliberately crude: one body box + four leg boxes, all with <collision> so the
+  robot cannot fall through the plant geometry, plus <inertial> so the physics
+  engine has a mass.  No meshes, no joints: the legs are rigid, the whole model
+  is driven kinematically by VelocityControl.
+
+  Replace this file with the real B2 SDF (unitree_ros2 / unitree_sdk2) when the
+  asset is available; the sensor topics stay the same.
+
+  Frame: X forward, Y left, Z up. Body 0.70 x 0.40 x 0.35, stance height 0.35.
+-->
+<sdf version="1.9">
+  <model name="b2_simple">
+    <self_collide>false</self_collide>
+    <static>false</static>
+
+    <link name="base_link">
+      <inertial>
+        <mass>50.0</mass>
+        <inertia>
+          <ixx>0.60</ixx><iyy>1.20</iyy><izz>1.30</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+
+      <!-- trunk -->
+      <collision name="trunk_collision">
+        <pose>0 0 0.525 0 0 0</pose>
+        <geometry><box><size>0.70 0.40 0.35</size></box></geometry>
+      </collision>
+      <visual name="trunk_visual">
+        <pose>0 0 0.525 0 0 0</pose>
+        <geometry><box><size>0.70 0.40 0.35</size></box></geometry>
+        <material>
+          <ambient>0.18 0.18 0.20 1</ambient>
+          <diffuse>0.25 0.25 0.28 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+
+      <!-- four legs, rigid -->
+      <collision name="leg_fl">
+        <pose> 0.26  0.15 0.175 0 0 0</pose>
+        <geometry><box><size>0.10 0.10 0.35</size></box></geometry>
+              <surface><friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction></surface>
+      </collision>
+      <visual name="leg_fl">
+        <pose> 0.26  0.15 0.175 0 0 0</pose>
+        <geometry><box><size>0.10 0.10 0.35</size></box></geometry>
+        <material><ambient>0.55 0.42 0.12 1</ambient><diffuse>0.70 0.55 0.16 1</diffuse></material>
+      </visual>
+
+      <collision name="leg_fr">
+        <pose> 0.26 -0.15 0.175 0 0 0</pose>
+        <geometry><box><size>0.10 0.10 0.35</size></box></geometry>
+              <surface><friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction></surface>
+      </collision>
+      <visual name="leg_fr">
+        <pose> 0.26 -0.15 0.175 0 0 0</pose>
+        <geometry><box><size>0.10 0.10 0.35</size></box></geometry>
+        <material><ambient>0.55 0.42 0.12 1</ambient><diffuse>0.70 0.55 0.16 1</diffuse></material>
+      </visual>
+
+      <collision name="leg_rl">
+        <pose>-0.26  0.15 0.175 0 0 0</pose>
+        <geometry><box><size>0.10 0.10 0.35</size></box></geometry>
+              <surface><friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction></surface>
+      </collision>
+      <visual name="leg_rl">
+        <pose>-0.26  0.15 0.175 0 0 0</pose>
+        <geometry><box><size>0.10 0.10 0.35</size></box></geometry>
+        <material><ambient>0.55 0.42 0.12 1</ambient><diffuse>0.70 0.55 0.16 1</diffuse></material>
+      </visual>
+
+      <collision name="leg_rr">
+        <pose>-0.26 -0.15 0.175 0 0 0</pose>
+        <geometry><box><size>0.10 0.10 0.35</size></box></geometry>
+              <surface><friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction></surface>
+      </collision>
+      <visual name="leg_rr">
+        <pose>-0.26 -0.15 0.175 0 0 0</pose>
+        <geometry><box><size>0.10 0.10 0.35</size></box></geometry>
+        <material><ambient>0.55 0.42 0.12 1</ambient><diffuse>0.70 0.55 0.16 1</diffuse></material>
+      </visual>
+
+      <!-- gas sampling port height marker: the MOX sensor sits on the back -->
+      <sensor name="imu" type="imu">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <topic>/b2/imu</topic>
+        <gz_frame_id>b2_simple/base_link</gz_frame_id>
+      </sensor>
+    </link>
+
+    <!-- kinematic drive: publish geometry_msgs/Twist to /model/b2_simple/cmd_vel -->
+    <plugin filename="gz-sim-velocity-control-system"
+            name="gz::sim::systems::VelocityControl">
+      <topic>/b2/cmd_vel</topic>
+      <initial_linear>0 0 0</initial_linear>
+      <initial_angular>0 0 0</initial_angular>
+    </plugin>
+
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <dimensions>2</dimensions>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <odom_topic>/b2/odom</odom_topic>
+    </plugin>
+
+    <plugin filename="gz-sim-pose-publisher-system"
+            name="gz::sim::systems::PosePublisher">
+      <publish_link_pose>true</publish_link_pose>
+      <publish_visual_pose>false</publish_visual_pose>
+      <publish_nested_model_pose>true</publish_nested_model_pose>
+      <use_pose_vector_msg>false</use_pose_vector_msg>
+      <update_frequency>20</update_frequency>
+    </plugin>
+  </model>
+</sdf>

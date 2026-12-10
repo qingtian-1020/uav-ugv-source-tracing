@@ -1,0 +1,27 @@
+# GADEN environment for chemical_plant_v4.world.
+# Paths resolve relative to THIS file's directory (config1/).
+models:
+  - ../../cad_models/bldg_a.stl
+  - ../../cad_models/bldg_b.stl
+  - ../../cad_models/tower.stl
+  - ../../cad_models/tanks.stl
+  - ../../cad_models/rack.stl
+  - ../../cad_models/course.stl
+  - ../../cad_models/hazard.stl
+  - ../../cad_models/ruins.stl
+  - ../../cad_models/walls.stl
+outlets_models:
+  - ../../cad_models/bounds.stl
+
+# The reader appends "_{i}.csv" -> wind_simulations/wind_0.csv
+unprocessed_wind_files: ../../wind_simulations/wind
+
+# A point guaranteed to sit in free air; the flood fill starts here to decide
+# which cells are reachable (Free) and which are sealed inside solids.
+empty_point: [0.0, 4.0, 1.5]
+
+# Must match the spacing of the wind CSV grid (dx = 1 m).
+cell_size: 1.0
+
+# false -> the CSV carries one position + one velocity per line (our CFD export)
+uniformWind: false

@@ -1,0 +1,10 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object surfaceFeatureExtractDict;
+}
+
+// First pass uses implicitFeatureSnap in snappyHexMeshDict.
+// Explicit feature extraction can be added later if sharp-edge snapping needs improvement.

@@ -1,0 +1,12 @@
+# One source; play ONCE from `from` to `to`, then hold (no looping).
+# `to` must equal the last snapshot, `from` must sit after the field has
+# become statistically steady.  Regenerate after every re-run with:
+#   python3 scripts/v4/set_loop_v4.py gaden_projects/plant_v4 30
+playback_initial_iteration: 30
+playback_loop:
+  loop: false
+  from: 30
+  to: 352
+simulations:
+  - sim: sim_v4_nh3
+    gas_color: [0.15, 0.40, 1.00]

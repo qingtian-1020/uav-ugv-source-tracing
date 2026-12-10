@@ -1,0 +1,2248 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : snappyHexMesh -overwrite
+Date   : Oct 20 2026
+Time   : 15:51:04
+Host   : "LAPTOP-4FPQSST2"
+PID    : 45747
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Read mesh in = 2.25109 s
+Reading "snappyHexMeshDict"
+
+
+Overall mesh bounding box  : (-80 -70 0) (120 70 50)
+Relative tolerance         : 1e-06
+Absolute matching distance : 0.000249199
+
+Reading refinement surfaces...
+Read refinement surfaces in = 0.001595 s
+
+Reading refinement regions...
+Read refinement regions in = 2.6e-05 s
+
+Reading features...
+Read features in = 8e-06 s
+
+
+Determining initial surface intersections
+-----------------------------------------
+
+Edge intersection testing:
+    Number of edges             : 4245000
+    Number of edges to retest   : 4245000
+    Number of intersected edges : 4661
+Calculated surface intersections in = 5.47056 s
+
+Initial mesh : cells:1400000  faces:4245000  points:1445391
+Cells per refinement level:
+    0	1400000
+
+Adding patches for surface regions
+----------------------------------
+
+Patch Type                Region                        
+----- ----                ------                        
+outer_wall:
+
+5     wall                outer_wall                    
+
+main_road_walls:
+
+6     wall                main_road_walls               
+
+building_A:
+
+7     wall                building_A                    
+
+building_B:
+
+8     wall                building_B                    
+
+reactor_tower:
+
+9     wall                reactor_tower                 
+
+storage_tank_1:
+
+10    wall                storage_tank_1                
+
+storage_tank_2:
+
+11    wall                storage_tank_2                
+
+storage_tank_3:
+
+12    wall                storage_tank_3                
+
+pipe_rack:
+
+13    wall                pipe_rack                     
+
+uav_obstacle_course:
+
+14    wall                uav_obstacle_course           
+
+hazard_area:
+
+15    wall                hazard_area                   
+
+ruins:
+
+16    wall                ruins                         
+
+Added patches in = 0.023013 s
+
+Selecting distributor none
+Cell selection insidePoints: 1((0 0 25))
+
+Refinement phase
+----------------
+
+Found point (0 0 25) in cell 685879 on processor 0
+
+Surface refinement iteration 0
+------------------------------
+
+Marked for refinement due to surface intersection          : 7751 cells.
+Marked for refinement due to curvature/regions             : 0 cells.
+Determined cells to refine in = 4.92487 s
+Selected for refinement : 7751 cells (out of 1400000)
+Edge intersection testing:
+    Number of edges             : 4425324
+    Number of edges to retest   : 238238
+    Number of intersected edges : 26357
+Refined mesh in = 2.74066 s
+After refinement surface refinement iteration 0 : cells:1454257  faces:4425324  points:1518107
+Cells per refinement level:
+    0	1392249
+    1	62008
+
+Surface refinement iteration 1
+------------------------------
+
+Marked for refinement due to surface intersection          : 18562 cells.
+Marked for refinement due to curvature/regions             : 10656 cells.
+Determined cells to refine in = 0.091451 s
+Selected for refinement : 29792 cells (out of 1454257)
+Edge intersection testing:
+    Number of edges             : 5107533
+    Number of edges to retest   : 890069
+    Number of intersected edges : 143114
+Refined mesh in = 3.04433 s
+After refinement surface refinement iteration 1 : cells:1662801  faces:5107533  points:1784955
+Cells per refinement level:
+    0	1390933
+    1	44060
+    2	227808
+
+Surface refinement iteration 2
+------------------------------
+
+Marked for refinement due to surface intersection          : 3317 cells.
+Marked for refinement due to curvature/regions             : 65447 cells.
+Determined cells to refine in = 0.228036 s
+Selected for refinement : 71295 cells (out of 1662801)
+Edge intersection testing:
+    Number of edges             : 6727272
+    Number of edges to retest   : 2106057
+    Number of intersected edges : 341346
+Refined mesh in = 5.19704 s
+After refinement surface refinement iteration 2 : cells:2161866  faces:6727272  points:2408432
+Cells per refinement level:
+    0	1389599
+    1	51030
+    2	191165
+    3	530072
+
+Surface refinement iteration 3
+------------------------------
+
+Marked for refinement due to surface intersection          : 299 cells.
+Marked for refinement due to curvature/regions             : 2558 cells.
+Determined cells to refine in = 0.417787 s
+Selected for refinement : 3065 cells (out of 2161866)
+Edge intersection testing:
+    Number of edges             : 6796803
+    Number of edges to retest   : 163973
+    Number of intersected edges : 337879
+Refined mesh in = 3.84491 s
+After refinement surface refinement iteration 3 : cells:2183321  faces:6796803  points:2435155
+Cells per refinement level:
+    0	1389514
+    1	51500
+    2	190075
+    3	552232
+
+Surface refinement iteration 4
+------------------------------
+
+Marked for refinement due to surface intersection          : 54 cells.
+Marked for refinement due to curvature/regions             : 193 cells.
+Determined cells to refine in = 0.399452 s
+Selected for refinement : 279 cells (out of 2183321)
+Edge intersection testing:
+    Number of edges             : 6803346
+    Number of edges to retest   : 12954
+    Number of intersected edges : 338249
+Refined mesh in = 3.7249 s
+After refinement surface refinement iteration 4 : cells:2185274  faces:6803346  points:2437806
+Cells per refinement level:
+    0	1389489
+    1	51639
+    2	190370
+    3	553776
+
+Surface refinement iteration 5
+------------------------------
+
+Marked for refinement due to surface intersection          : 40 cells.
+Marked for refinement due to curvature/regions             : 135 cells.
+Determined cells to refine in = 0.403928 s
+Selected for refinement : 197 cells (out of 2185274)
+Edge intersection testing:
+    Number of edges             : 6807927
+    Number of edges to retest   : 9009
+    Number of intersected edges : 338481
+Refined mesh in = 3.67164 s
+After refinement surface refinement iteration 5 : cells:2186653  faces:6807927  points:2439649
+Cells per refinement level:
+    0	1389469
+    1	51757
+    2	190571
+    3	554856
+
+Surface refinement iteration 6
+------------------------------
+
+Marked for refinement due to surface intersection          : 40 cells.
+Marked for refinement due to curvature/regions             : 109 cells.
+Determined cells to refine in = 0.400006 s
+Selected for refinement : 169 cells (out of 2186653)
+Edge intersection testing:
+    Number of edges             : 6811905
+    Number of edges to retest   : 6963
+    Number of intersected edges : 338757
+Refined mesh in = 3.24115 s
+After refinement surface refinement iteration 6 : cells:2187836  faces:6811905  points:2441275
+Cells per refinement level:
+    0	1389450
+    1	51868
+    2	190790
+    3	555728
+
+Surface refinement iteration 7
+------------------------------
+
+Marked for refinement due to surface intersection          : 16 cells.
+Marked for refinement due to curvature/regions             : 111 cells.
+Determined cells to refine in = 0.387428 s
+Selected for refinement : 158 cells (out of 2187836)
+Edge intersection testing:
+    Number of edges             : 6815637
+    Number of edges to retest   : 6872
+    Number of intersected edges : 338973
+Refined mesh in = 3.18572 s
+After refinement surface refinement iteration 7 : cells:2188942  faces:6815637  points:2442812
+Cells per refinement level:
+    0	1389433
+    1	51974
+    2	190919
+    3	556616
+
+Surface refinement iteration 8
+------------------------------
+
+Marked for refinement due to surface intersection          : 12 cells.
+Marked for refinement due to curvature/regions             : 30 cells.
+Determined cells to refine in = 0.387899 s
+Selected for refinement : 54 cells (out of 2188942)
+Edge intersection testing:
+    Number of edges             : 6816936
+    Number of edges to retest   : 2978
+    Number of intersected edges : 339069
+Refined mesh in = 3.05234 s
+After refinement surface refinement iteration 8 : cells:2189320  faces:6816936  points:2443367
+Cells per refinement level:
+    0	1389426
+    1	52013
+    2	191025
+    3	556856
+
+Surface refinement iteration 9
+------------------------------
+
+Marked for refinement due to surface intersection          : 12 cells.
+Marked for refinement due to curvature/regions             : 30 cells.
+Determined cells to refine in = 0.388568 s
+Selected for refinement : 55 cells (out of 2189320)
+Edge intersection testing:
+    Number of edges             : 6818262
+    Number of edges to retest   : 3052
+    Number of intersected edges : 339165
+Refined mesh in = 3.04099 s
+After refinement surface refinement iteration 9 : cells:2189705  faces:6818262  points:2443940
+Cells per refinement level:
+    0	1389418
+    1	52060
+    2	191131
+    3	557096
+
+Surface refinement iteration 10
+------------------------------
+
+Marked for refinement due to surface intersection          : 12 cells.
+Marked for refinement due to curvature/regions             : 30 cells.
+Determined cells to refine in = 0.392331 s
+Selected for refinement : 53 cells (out of 2189705)
+Edge intersection testing:
+    Number of edges             : 6819537
+    Number of edges to retest   : 2911
+    Number of intersected edges : 339261
+Refined mesh in = 3.0229 s
+After refinement surface refinement iteration 10 : cells:2190076  faces:6819537  points:2444485
+Cells per refinement level:
+    0	1389412
+    1	52091
+    2	191237
+    3	557336
+
+Surface refinement iteration 11
+------------------------------
+
+Marked for refinement due to surface intersection          : 12 cells.
+Marked for refinement due to curvature/regions             : 30 cells.
+Determined cells to refine in = 0.384816 s
+Selected for refinement : 57 cells (out of 2190076)
+Edge intersection testing:
+    Number of edges             : 6820911
+    Number of edges to retest   : 3181
+    Number of intersected edges : 339357
+Refined mesh in = 3.23381 s
+After refinement surface refinement iteration 11 : cells:2190475  faces:6820911  points:2445078
+Cells per refinement level:
+    0	1389403
+    1	52145
+    2	191351
+    3	557576
+
+Surface refinement iteration 12
+------------------------------
+
+Marked for refinement due to surface intersection          : 12 cells.
+Marked for refinement due to curvature/regions             : 29 cells.
+Determined cells to refine in = 0.397057 s
+Selected for refinement : 52 cells (out of 2190475)
+Edge intersection testing:
+    Number of edges             : 6822159
+    Number of edges to retest   : 2844
+    Number of intersected edges : 339453
+Refined mesh in = 3.11075 s
+After refinement surface refinement iteration 12 : cells:2190839  faces:6822159  points:2445609
+Cells per refinement level:
+    0	1389397
+    1	52176
+    2	191458
+    3	557808
+
+Surface refinement iteration 13
+------------------------------
+
+Marked for refinement due to surface intersection          : 12 cells.
+Marked for refinement due to curvature/regions             : 29 cells.
+Determined cells to refine in = 0.385504 s
+Selected for refinement : 50 cells (out of 2190839)
+Edge intersection testing:
+    Number of edges             : 6823359
+    Number of edges to retest   : 2711
+    Number of intersected edges : 339549
+Refined mesh in = 3.73942 s
+After refinement surface refinement iteration 13 : cells:2191189  faces:6823359  points:2446123
+Cells per refinement level:
+    0	1389393
+    1	52191
+    2	191565
+    3	558040
+
+Surface refinement iteration 14
+------------------------------
+
+Marked for refinement due to surface intersection          : 9 cells.
+Marked for refinement due to curvature/regions             : 27 cells.
+Determined cells to refine in = 0.387879 s
+Selected for refinement : 41 cells (out of 2191189)
+Edge intersection testing:
+    Number of edges             : 6824340
+    Number of edges to retest   : 2273
+    Number of intersected edges : 339612
+Refined mesh in = 3.19038 s
+After refinement surface refinement iteration 14 : cells:2191476  faces:6824340  points:2446539
+Cells per refinement level:
+    0	1389391
+    1	52195
+    2	191634
+    3	558256
+
+Surface refinement iteration 15
+------------------------------
+
+Marked for refinement due to surface intersection          : 3 cells.
+Marked for refinement due to curvature/regions             : 18 cells.
+Determined cells to refine in = 0.344773 s
+Selected for refinement : 21 cells (out of 2191476)
+Edge intersection testing:
+    Number of edges             : 6824814
+    Number of edges to retest   : 1307
+    Number of intersected edges : 339606
+Refined mesh in = 3.07388 s
+After refinement surface refinement iteration 15 : cells:2191623  faces:6824814  points:2446719
+Cells per refinement level:
+    0	1389391
+    1	52192
+    2	191640
+    3	558400
+
+Surface refinement iteration 16
+------------------------------
+
+Marked for refinement due to surface intersection          : 0 cells.
+Marked for refinement due to curvature/regions             : 6 cells.
+Determined cells to refine in = 0.346173 s
+Selected for refinement : 6 cells (out of 2191623)
+Edge intersection testing:
+    Number of edges             : 6824940
+    Number of edges to retest   : 486
+    Number of intersected edges : 339585
+Refined mesh in = 3.04729 s
+After refinement surface refinement iteration 16 : cells:2191665  faces:6824940  points:2446761
+Cells per refinement level:
+    0	1389391
+    1	52192
+    2	191634
+    3	558448
+
+Surface refinement iteration 17
+------------------------------
+
+Marked for refinement due to surface intersection          : 0 cells.
+Marked for refinement due to curvature/regions             : 0 cells.
+Determined cells to refine in = 0.342989 s
+Selected for refinement : 0 cells (out of 2191665)
+Stopping refining since too few cells selected.
+
+
+Removing mesh beyond surface intersections
+------------------------------------------
+
+Selecting all cells in regions containing any of the points in 1((0 0 25))
+Selected: 2187071 cells.
+Edge intersection testing:
+    Number of edges             : 6813526
+    Number of edges to retest   : 9158
+    Number of intersected edges : 339585
+
+Shell refinement iteration 0
+----------------------------
+
+Marked for refinement due to distance to explicit features : 0 cells.
+Marked for refinement due to refinement shells             : 0 cells.
+Determined cells to refine in = 36.9616 s
+Selected for internal refinement : 99705 cells (out of 2187071)
+Edge intersection testing:
+    Number of edges             : 8932642
+    Number of edges to retest   : 3875762
+    Number of intersected edges : 342295
+Refined mesh in = 8.18963 s
+After refinement shell refinement iteration 0 : cells:2885006  faces:8932642  points:3167147
+Cells per refinement level:
+    0	1381782
+    1	81924
+    2	367832
+    3	1053468
+
+Shell refinement iteration 1
+----------------------------
+
+Marked for refinement due to distance to explicit features : 0 cells.
+Marked for refinement due to refinement shells             : 0 cells.
+Determined cells to refine in = 0.968557 s
+Selected for internal refinement : 3180 cells (out of 2885006)
+Edge intersection testing:
+    Number of edges             : 9001429
+    Number of edges to retest   : 219963
+    Number of intersected edges : 342274
+Refined mesh in = 5.82736 s
+After refinement shell refinement iteration 1 : cells:2907266  faces:9001429  points:3191385
+Cells per refinement level:
+    0	1379722
+    1	97927
+    2	371005
+    3	1058612
+
+Shell refinement iteration 2
+----------------------------
+
+Marked for refinement due to distance to explicit features : 0 cells.
+Marked for refinement due to refinement shells             : 0 cells.
+Determined cells to refine in = 0.670326 s
+Selected for internal refinement : 282 cells (out of 2907266)
+Edge intersection testing:
+    Number of edges             : 9007603
+    Number of edges to retest   : 23288
+    Number of intersected edges : 342274
+Refined mesh in = 4.83272 s
+After refinement shell refinement iteration 2 : cells:2909240  faces:9007603  points:3193610
+Cells per refinement level:
+    0	1379560
+    1	99103
+    2	371965
+    3	1058612
+
+Shell refinement iteration 3
+----------------------------
+
+Marked for refinement due to distance to explicit features : 0 cells.
+Marked for refinement due to refinement shells             : 0 cells.
+Determined cells to refine in = 0.667464 s
+Selected for internal refinement : 32 cells (out of 2909240)
+Edge intersection testing:
+    Number of edges             : 9008275
+    Number of edges to retest   : 2690
+    Number of intersected edges : 342274
+Refined mesh in = 4.51279 s
+After refinement shell refinement iteration 3 : cells:2909464  faces:9008275  points:3193828
+Cells per refinement level:
+    0	1379528
+    1	99359
+    2	371965
+    3	1058612
+
+Shell refinement iteration 4
+----------------------------
+
+Marked for refinement due to distance to explicit features : 0 cells.
+Marked for refinement due to refinement shells             : 0 cells.
+Determined cells to refine in = 0.655919 s
+Selected for internal refinement : 0 cells (out of 2909464)
+Stopping refining since too few cells selected.
+
+
+Dangling coarse cells refinement iteration 0
+--------------------------------------------
+
+Determined cells to refine in = 0.037705 s
+Selected for refinement : 2 cells (out of 2909464)
+Edge intersection testing:
+    Number of edges             : 9008305
+    Number of edges to retest   : 220
+    Number of intersected edges : 342274
+Refined mesh in = 4.27456 s
+After refinement coarse cell refinement iteration 0 : cells:2909478  faces:9008305  points:3193832
+Cells per refinement level:
+    0	1379528
+    1	99359
+    2	371963
+    3	1058628
+
+Dangling coarse cells refinement iteration 1
+--------------------------------------------
+
+Determined cells to refine in = 0.049086 s
+Selected for refinement : 0 cells (out of 2909478)
+Stopping refining since too few cells selected.
+
+
+Dangling coarse cells refinement iteration 0
+--------------------------------------------
+
+Determined cells to refine in = 0.039418 s
+Selected for refinement : 0 cells (out of 2909478)
+Stopping refining since too few cells selected.
+
+
+Splitting mesh at surface intersections
+---------------------------------------
+
+Introducing baffles for 342274 faces that are intersected by the surface.
+
+Edge intersection testing:
+    Number of edges             : 9337631
+    Number of edges to retest   : 2379415
+    Number of intersected edges : 671107
+Created baffles in = 4.94416 s
+
+
+After introducing baffles : cells:2909478  faces:9337631  points:3193832
+Cells per refinement level:
+    0	1379528
+    1	99359
+    2	371963
+    3	1058628
+
+Introducing baffles to block off problem cells
+----------------------------------------------
+
+markFacesOnProblemCells : marked 52357 additional internal faces to be converted into baffles.
+Analyzed problem cells in = 2.51662 s
+
+
+Introducing baffles to delete problem cells.
+
+Edge intersection testing:
+    Number of edges             : 9389988
+    Number of edges to retest   : 182152
+    Number of intersected edges : 671194
+Created baffles in = 3.94395 s
+
+
+After introducing baffles : cells:2909478  faces:9389988  points:3193832
+Cells per refinement level:
+    0	1379528
+    1	99359
+    2	371963
+    3	1058628
+
+Remove unreachable sections of mesh
+-----------------------------------
+
+Keeping all cells in regions containing any point in 1((0 0 25))
+Selected for keeping : 2597255 cells.
+Edge intersection testing:
+    Number of edges             : 8217082
+    Number of edges to retest   : 0
+    Number of intersected edges : 319849
+Split mesh in = 53.44 s
+
+
+After subsetting : cells:2597255  faces:8217082  points:3026839
+Cells per refinement level:
+    0	1379528
+    1	99359
+    2	324524
+    3	793844
+
+Handling cells with snap problems
+---------------------------------
+
+Introducing baffles for 319849 faces that are intersected by the surface.
+
+Edge intersection testing:
+    Number of edges             : 8217082
+    Number of edges to retest   : 1281154
+    Number of intersected edges : 319849
+Created baffles in = 3.88786 s
+
+
+After introducing baffles : cells:2597255  faces:8217082  points:3026839
+Cells per refinement level:
+    0	1379528
+    1	99359
+    2	324524
+    3	793844
+
+Introducing baffles to block off problem cells
+----------------------------------------------
+
+markFacesOnProblemCells : marked 0 additional internal faces to be converted into baffles.
+Analyzed problem cells in = 2.32982 s
+
+
+Introducing baffles to delete problem cells.
+
+Edge intersection testing:
+    Number of edges             : 8217082
+    Number of edges to retest   : 0
+    Number of intersected edges : 319849
+Created baffles in = 3.09939 s
+
+
+After introducing baffles : cells:2597255  faces:8217082  points:3026839
+Cells per refinement level:
+    0	1379528
+    1	99359
+    2	324524
+    3	793844
+
+Remove unreachable sections of mesh
+-----------------------------------
+
+Split mesh in = 44.6152 s
+
+
+After subsetting : cells:2597255  faces:8217082  points:3026839
+Cells per refinement level:
+    0	1379528
+    1	99359
+    2	324524
+    3	793844
+
+Merge free-standing baffles
+---------------------------
+
+freeStandingBaffles : detected 12 free-standing baffles out of 12
+
+freeStandingBaffles : detected 0 planar (within 30 degrees) free-standing baffles out of 12
+
+Detected free-standing baffles : 0
+Merged free-standing baffles in = 0.829549 s
+
+
+dupNonManifoldPoints : Found : 12 non-manifold points (out of 3026839)
+Edge intersection testing:
+    Number of edges             : 8217082
+    Number of edges to retest   : 0
+    Number of intersected edges : 319849
+Detected unsplittable baffles : 0
+
+Merge refined boundary faces
+----------------------------
+
+Merging 16 sets of faces.
+
+Edge intersection testing:
+    Number of edges             : 8217066
+    Number of edges to retest   : 176
+    Number of intersected edges : 319833
+
+Undo iteration 0
+----------------
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Merging all points on surface that
+- are used by only two boundary faces and
+- make an angle with a cosine of more than 0.707107.
+
+Removing 136 straight edge points ...
+
+Edge intersection testing:
+    Number of edges             : 8217066
+    Number of edges to retest   : 1424
+    Number of intersected edges : 319833
+
+Undo iteration 0
+----------------
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Refined mesh : cells:2597255  faces:8217066  points:3026715
+Cells per refinement level:
+    0	1379528
+    1	99359
+    2	324524
+    3	793844
+Writing mesh to time constant
+Wrote mesh in = 22.819 s.
+Mesh refined in = 278.286 s.
+
+Morphing phase
+--------------
+
+
+Snapping to features in 10 iterations ...
+Constructing mesh displacer ...
+Using mesh parameters 
+{
+    maxNonOrtho     65;
+    maxBoundarySkewness 20;
+    maxInternalSkewness 4;
+    maxConcave      80;
+    minVol          1e-13;
+    minTetQuality   1e-15;
+    minArea         -1;
+    minTwist        0.02;
+    minDeterminant  0.001;
+    minFaceWeight   0.02;
+    minVolRatio     0.01;
+    minTriangleTwist -1;
+    nSmoothScale    4;
+    errorReduction  0.75;
+}
+
+
+Checking initial mesh ...
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Detected 0 illegal faces (concave, zero area or negative cell pyramid volume)
+Checked initial mesh in = 4.62324 s
+
+
+Smoothing patch points ...
+Smoothing iteration 0
+Found 24 non-manifold point(s).
+
+Scaling iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+
+Smoothing iteration 1
+Found 0 non-manifold point(s).
+
+Scaling iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+
+Smoothing iteration 2
+Found 0 non-manifold point(s).
+
+Scaling iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+
+Patch points smoothed in = 14.0546 s
+
+
+
+Morph iteration 0
+-----------------
+Calculating patchDisplacement as distance to nearest surface point ...
+Wanted displacement : average:0.0323153 min:0 max:0.157254
+Calculated surface displacement in = 0.203935 s
+
+
+Detecting near surfaces ...
+Overriding nearest with intersection of close gaps at 28 out of 325049 points.
+Overriding displacement on features :
+   implicit features    : true
+   explicit features    : false
+   multi-patch features : false
+
+Attraction:
+     linear   : max:(-1.77636e-15 -0.157254 0) avg:(2.39614e-05 5.42036e-06 -8.32883e-05)
+     feature  : max:(-0.0858002 -0.0858002 -0.125202) avg:(9.28879e-06 0.000232855 0.000683718)
+Feature analysis : total master points:325049 attraction to :
+    feature point   : 388
+    feature edge    : 23098
+    nearest surface : 301563
+    rest            : 0
+
+--> FOAM Warning : Displacement (0 0.000232844 0) at mesh point 13558 coord (48 -2.02328 0) points through the surrounding patch faces
+Smoothing displacement ...
+Iteration 0
+Iteration 10
+Iteration 20
+Displacement smoothed in = 5.64755 s
+
+
+Moving mesh ...
+
+Iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 4.22521 s
+
+
+
+Morph iteration 1
+-----------------
+Calculating patchDisplacement as distance to nearest surface point ...
+Wanted displacement : average:0.0294233 min:0 max:0.14502
+Calculated surface displacement in = 0.216925 s
+
+
+Detecting near surfaces ...
+Overriding nearest with intersection of close gaps at 14 out of 325049 points.
+Overriding displacement on features :
+   implicit features    : true
+   explicit features    : false
+   multi-patch features : false
+
+Attraction:
+     linear   : max:(7.10543e-15 -0.14502 2.22045e-16) avg:(2.08929e-05 4.69275e-06 -9.14062e-05)
+     feature  : max:(-0.0772202 -0.0849422 -0.12395) avg:(5.42987e-06 0.000234627 0.000665666)
+Feature analysis : total master points:325049 attraction to :
+    feature point   : 388
+    feature edge    : 23082
+    nearest surface : 301579
+    rest            : 0
+
+--> FOAM Warning : Displacement (0 0.000922063 0) at mesh point 13558 coord (48 -2.02305 0) points through the surrounding patch faces
+Smoothing displacement ...
+Iteration 0
+Iteration 10
+Iteration 20
+Displacement smoothed in = 5.39829 s
+
+
+Moving mesh ...
+
+Iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 4.19463 s
+
+
+
+Morph iteration 2
+-----------------
+Calculating patchDisplacement as distance to nearest surface point ...
+Wanted displacement : average:0.0241145 min:0 max:0.125051
+Calculated surface displacement in = 0.215037 s
+
+
+Detecting near surfaces ...
+Overriding nearest with intersection of close gaps at 4 out of 325049 points.
+Overriding displacement on features :
+   implicit features    : true
+   explicit features    : false
+   multi-patch features : false
+
+Attraction:
+     linear   : max:(0 -0.125051 1.33227e-15) avg:(1.5651e-05 3.33224e-06 -0.00010626)
+     feature  : max:(-0.0617762 -0.0815446 -0.118992) avg:(-7.75584e-07 0.000236727 0.000627399)
+Feature analysis : total master points:325049 attraction to :
+    feature point   : 364
+    feature edge    : 23124
+    nearest surface : 301561
+    rest            : 0
+
+--> FOAM Warning : Displacement (0 0.00199166 0) at mesh point 13558 coord (48 -2.02213 0) points through the surrounding patch faces
+Smoothing displacement ...
+Iteration 0
+Iteration 10
+Iteration 20
+Displacement smoothed in = 5.40242 s
+
+
+Moving mesh ...
+
+Iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 4.20597 s
+
+
+
+Morph iteration 3
+-----------------
+Calculating patchDisplacement as distance to nearest surface point ...
+Wanted displacement : average:0.0175155 min:0 max:0.0992159
+Calculated surface displacement in = 0.218971 s
+
+
+Detecting near surfaces ...
+Overriding nearest with intersection of close gaps at 28 out of 325049 points.
+Overriding displacement on features :
+   implicit features    : true
+   explicit features    : false
+   multi-patch features : false
+
+Attraction:
+     linear   : max:(0 -0.0992159 -3.10862e-15) avg:(9.83965e-06 1.83269e-06 -0.000121529)
+     feature  : max:(-0.0432433 -0.0742055 -0.108283) avg:(-7.71497e-06 -3.04975e-06 0.000838598)
+Feature analysis : total master points:325049 attraction to :
+    feature point   : 364
+    feature edge    : 24388
+    nearest surface : 300297
+    rest            : 0
+
+--> FOAM Warning : Displacement (0 0.00322206 0) at mesh point 13558 coord (48 -2.02014 0) points through the surrounding patch faces
+Smoothing displacement ...
+Iteration 0
+Iteration 10
+Iteration 20
+Displacement smoothed in = 5.43149 s
+
+
+Moving mesh ...
+
+Iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 4.2018 s
+
+
+
+Morph iteration 4
+-----------------
+Calculating patchDisplacement as distance to nearest surface point ...
+Wanted displacement : average:0.0109463 min:0 max:0.0669346
+Calculated surface displacement in = 0.218448 s
+
+
+Detecting near surfaces ...
+Overriding nearest with intersection of close gaps at 348 out of 325049 points.
+Overriding displacement on features :
+   implicit features    : true
+   explicit features    : false
+   multi-patch features : false
+
+Attraction:
+     linear   : max:(-7.10543e-15 -0.0669346 2.22045e-16) avg:(5.11805e-06 5.78781e-07 -0.000150261)
+     feature  : max:(0 0.115718 0.0629841) avg:(-1.09308e-05 -7.98739e-07 0.000654539)
+Feature analysis : total master points:325049 attraction to :
+    feature point   : 364
+    feature edge    : 24376
+    nearest surface : 300309
+    rest            : 0
+
+--> FOAM Warning : Displacement (0 0.00422895 0) at mesh point 13558 coord (48 -2.01692 0) points through the surrounding patch faces
+Smoothing displacement ...
+Iteration 0
+Iteration 10
+Iteration 20
+Displacement smoothed in = 5.90501 s
+
+
+Moving mesh ...
+
+Iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 4.19992 s
+
+
+
+Morph iteration 5
+-----------------
+Calculating patchDisplacement as distance to nearest surface point ...
+Wanted displacement : average:0.00576379 min:0 max:0.043597
+Calculated surface displacement in = 0.214845 s
+
+
+Detecting near surfaces ...
+Overriding nearest with intersection of close gaps at 2648 out of 325049 points.
+Overriding displacement on features :
+   implicit features    : true
+   explicit features    : false
+   multi-patch features : false
+
+Attraction:
+     linear   : max:(0 0 -0.043597) avg:(2.38625e-06 2.30175e-08 -0.000165846)
+     feature  : max:(-0.0314914 0.086788 0.0688796) avg:(-9.74427e-06 2.14581e-06 0.000438529)
+Feature analysis : total master points:325049 attraction to :
+    feature point   : 368
+    feature edge    : 24360
+    nearest surface : 300321
+    rest            : 0
+
+--> FOAM Warning : Displacement (0 0.00456727 0) at mesh point 13558 coord (48 -2.01269 0) points through the surrounding patch faces
+Smoothing displacement ...
+Iteration 0
+Iteration 10
+Iteration 20
+Displacement smoothed in = 5.37858 s
+
+
+Moving mesh ...
+
+Iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 4
+    faces with face-decomposition tet quality < 1e-15      : 4
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 1
+Moving mesh using displacement scaling : min:0.75  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 2
+    faces with face-decomposition tet quality < 1e-15      : 6
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 2
+Moving mesh using displacement scaling : min:0.5625  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 4
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 3
+Moving mesh using displacement scaling : min:0.421875  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 4
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 4
+Moving mesh using displacement scaling : min:0.316406  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 4
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 5
+Displacement scaling for error reduction set to 0.
+Moving mesh using displacement scaling : min:0.237305  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 4
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 6
+Moving mesh using displacement scaling : min:0  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 32.2553 s
+
+
+
+Morph iteration 6
+-----------------
+Calculating patchDisplacement as distance to nearest surface point ...
+Wanted displacement : average:0.0026085 min:0 max:0.027143
+Calculated surface displacement in = 0.216437 s
+
+
+Detecting near surfaces ...
+Overriding nearest with intersection of close gaps at 2756 out of 325049 points.
+Overriding displacement on features :
+   implicit features    : true
+   explicit features    : false
+   multi-patch features : false
+
+Attraction:
+     linear   : max:(0 0 -0.027143) avg:(1.31529e-06 -1.95846e-09 -0.000156163)
+     feature  : max:(-0.0125966 0.0555443 0.0440829) avg:(-6.67737e-06 3.83685e-06 0.000230649)
+Feature analysis : total master points:325049 attraction to :
+    feature point   : 368
+    feature edge    : 24360
+    nearest surface : 300321
+    rest            : 0
+
+--> FOAM Warning : Displacement (0 0.0039786 0) at mesh point 13558 coord (48 -2.00812 0) points through the surrounding patch faces
+Smoothing displacement ...
+Iteration 0
+Iteration 10
+Iteration 20
+Displacement smoothed in = 5.47883 s
+
+
+Moving mesh ...
+
+Iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 20
+    faces with face-decomposition tet quality < 1e-15      : 28
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 1
+Moving mesh using displacement scaling : min:0.75  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 18
+    faces with face-decomposition tet quality < 1e-15      : 24
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 2
+Moving mesh using displacement scaling : min:0.5625  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 4
+    faces with face-decomposition tet quality < 1e-15      : 12
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 8
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 3
+Moving mesh using displacement scaling : min:0.421875  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 2
+    faces with face-decomposition tet quality < 1e-15      : 8
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 4
+Moving mesh using displacement scaling : min:0.316406  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 10
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 5
+Displacement scaling for error reduction set to 0.
+Moving mesh using displacement scaling : min:0.237305  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 8
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 6
+Moving mesh using displacement scaling : min:0  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 31.9253 s
+
+
+
+Morph iteration 7
+-----------------
+Calculating patchDisplacement as distance to nearest surface point ...
+Wanted displacement : average:0.00112994 min:0 max:0.0258546
+Calculated surface displacement in = 0.214558 s
+
+
+Detecting near surfaces ...
+Overriding nearest with intersection of close gaps at 3978 out of 325049 points.
+Overriding displacement on features :
+   implicit features    : true
+   explicit features    : false
+   multi-patch features : false
+
+Attraction:
+     linear   : max:(0 0 -0.0258546) avg:(1.17301e-06 1.27576e-07 -0.000117651)
+     feature  : max:(-0.0357072 0.0189532 0.000365404) avg:(-2.63173e-06 4.67109e-06 7.98315e-05)
+Feature analysis : total master points:325049 attraction to :
+    feature point   : 368
+    feature edge    : 24360
+    nearest surface : 300321
+    rest            : 0
+
+--> FOAM Warning : Displacement (0 0.00265023 0) at mesh point 13558 coord (48 -2.00414 0) points through the surrounding patch faces
+Smoothing displacement ...
+Iteration 0
+Iteration 10
+Iteration 20
+Displacement smoothed in = 5.41565 s
+
+
+Moving mesh ...
+
+Iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 46
+    faces with face-decomposition tet quality < 1e-15      : 130
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 1
+Moving mesh using displacement scaling : min:0.75  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 33
+    faces with face-decomposition tet quality < 1e-15      : 123
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 2
+Moving mesh using displacement scaling : min:0.5625  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 20
+    faces with face-decomposition tet quality < 1e-15      : 65
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 13
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 3
+Moving mesh using displacement scaling : min:0.421875  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 16
+    faces with face-decomposition tet quality < 1e-15      : 44
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 4
+Moving mesh using displacement scaling : min:0.316406  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 10
+    faces with face-decomposition tet quality < 1e-15      : 44
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 2
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 5
+Displacement scaling for error reduction set to 0.
+Moving mesh using displacement scaling : min:0.237305  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 6
+    faces with face-decomposition tet quality < 1e-15      : 28
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 6
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 6
+Moving mesh using displacement scaling : min:0  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 32.1012 s
+
+
+
+Morph iteration 8
+-----------------
+Calculating patchDisplacement as distance to nearest surface point ...
+Wanted displacement : average:0.000522964 min:0 max:0.0180576
+Calculated surface displacement in = 0.212999 s
+
+
+Detecting near surfaces ...
+Overriding nearest with intersection of close gaps at 3978 out of 325049 points.
+Overriding displacement on features :
+   implicit features    : true
+   explicit features    : false
+   multi-patch features : false
+
+Attraction:
+     linear   : max:(-0.00703195 0.0166321 0) avg:(9.99986e-07 1.99916e-07 -6.25906e-05)
+     feature  : max:(-0.0357072 0.0189532 0.000365404) avg:(3.83897e-07 2.67408e-06 7.49312e-06)
+Feature analysis : total master points:325049 attraction to :
+    feature point   : 368
+    feature edge    : 24360
+    nearest surface : 300321
+    rest            : 0
+
+--> FOAM Warning : Displacement (0 0.00120751 0) at mesh point 13558 coord (48 -2.00149 0) points through the surrounding patch faces
+Smoothing displacement ...
+Iteration 0
+Iteration 10
+Iteration 20
+Displacement smoothed in = 5.38301 s
+
+
+Moving mesh ...
+
+Iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 48
+    faces with face-decomposition tet quality < 1e-15      : 217
+    faces with concavity > 80  degrees                     : 8
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 4
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 1
+Moving mesh using displacement scaling : min:0.75  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 46
+    faces with face-decomposition tet quality < 1e-15      : 145
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 2
+Moving mesh using displacement scaling : min:0.5625  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 33
+    faces with face-decomposition tet quality < 1e-15      : 153
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 3
+Moving mesh using displacement scaling : min:0.421875  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 33
+    faces with face-decomposition tet quality < 1e-15      : 134
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 4
+Moving mesh using displacement scaling : min:0.316406  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 19
+    faces with face-decomposition tet quality < 1e-15      : 135
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 5
+Displacement scaling for error reduction set to 0.
+Moving mesh using displacement scaling : min:0.237305  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 10
+    faces with face-decomposition tet quality < 1e-15      : 125
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 6
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 6
+Moving mesh using displacement scaling : min:0  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 2
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 7
+Moving mesh using displacement scaling : min:0  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 37.04 s
+
+
+
+Morph iteration 9
+-----------------
+Calculating patchDisplacement as distance to nearest surface point ...
+Wanted displacement : average:0.000218989 min:0 max:0.0180576
+Calculated surface displacement in = 0.211234 s
+
+
+Detecting near surfaces ...
+Overriding nearest with intersection of close gaps at 3986 out of 325049 points.
+Overriding displacement on features :
+   implicit features    : true
+   explicit features    : false
+   multi-patch features : false
+
+Attraction:
+     linear   : max:(-0.00703195 0.0166321 0) avg:(5.36553e-07 1.09837e-07 -1.7831e-05)
+     feature  : max:(-0.0357072 0.0189532 0.000365404) avg:(1.04513e-06 2.45041e-06 -5.5697e-06)
+Feature analysis : total master points:325049 attraction to :
+    feature point   : 368
+    feature edge    : 24360
+    nearest surface : 300321
+    rest            : 0
+
+--> FOAM Warning : Displacement (0 0.000283244 0) at mesh point 13558 coord (48 -2.00028 0) points through the surrounding patch faces
+Smoothing displacement ...
+Iteration 0
+Iteration 10
+Iteration 20
+Displacement smoothed in = 5.2092 s
+
+
+Moving mesh ...
+
+Iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 21
+    faces with face pyramid volume < 1e-13                 : 57
+    faces with face-decomposition tet quality < 1e-15      : 317
+    faces with concavity > 80  degrees                     : 10
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 1
+Moving mesh using displacement scaling : min:0.75  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 48
+    faces with face-decomposition tet quality < 1e-15      : 218
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 4
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 2
+Moving mesh using displacement scaling : min:0.5625  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 48
+    faces with face-decomposition tet quality < 1e-15      : 208
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 3
+Moving mesh using displacement scaling : min:0.421875  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 33
+    faces with face-decomposition tet quality < 1e-15      : 195
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 1
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 4
+Moving mesh using displacement scaling : min:0.316406  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 33
+    faces with face-decomposition tet quality < 1e-15      : 163
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 5
+Displacement scaling for error reduction set to 0.
+Moving mesh using displacement scaling : min:0.237305  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 18
+    faces with face-decomposition tet quality < 1e-15      : 164
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Iteration 6
+Moving mesh using displacement scaling : min:0  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Successfully moved mesh
+Moved mesh in = 32.6411 s
+
+
+Repatching faces according to nearest surface ...
+Repatched 0 faces in = 0.699981 s
+
+
+Edge intersection testing:
+    Number of edges             : 8217066
+    Number of edges to retest   : 1757081
+    Number of intersected edges : 320087
+Merging 4259 sets of faces.
+
+Edge intersection testing:
+    Number of edges             : 8212574
+    Number of edges to retest   : 17698
+    Number of intersected edges : 315595
+
+Undo iteration 0
+----------------
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Merging all points on surface that
+- are used by only two boundary faces and
+- make an angle with a cosine of more than 0.866025.
+
+Removing 4106 straight edge points ...
+
+Edge intersection testing:
+    Number of edges             : 8212574
+    Number of edges to retest   : 17618
+    Number of intersected edges : 315595
+
+Undo iteration 0
+----------------
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Snapped mesh : cells:2597255  faces:8212574  points:3022376
+Cells per refinement level:
+    0	1379528
+    1	99359
+    2	324524
+    3	793844
+Writing mesh to time constant
+Wrote mesh in = 23.9 s.
+Mesh snapped in = 287.062 s.
+Layer thickness specified as final layer and expansion ratio.
+
+Shrinking and layer addition phase
+----------------------------------
+
+Using mesh parameters 
+{
+    maxNonOrtho     65;
+    maxBoundarySkewness 20;
+    maxInternalSkewness 4;
+    maxConcave      80;
+    minVol          1e-13;
+    minTetQuality   1e-15;
+    minArea         -1;
+    minTwist        0.02;
+    minDeterminant  0.001;
+    minFaceWeight   0.02;
+    minVolRatio     0.01;
+    minTriangleTwist -1;
+    nSmoothScale    4;
+    errorReduction  0.75;
+}
+
+
+
+Merging all faces of a cell
+---------------------------
+    - which are on the same patch
+    - which make an angle < 60 degrees
+      (cos:0.5)
+    - as long as the resulting face doesn't become concave by more than 90 degrees
+      (0=straight, 180=fully concave)
+
+Merging 52 sets of faces.
+
+Edge intersection testing:
+    Number of edges             : 8212522
+    Number of edges to retest   : 448
+    Number of intersected edges : 315543
+
+Undo iteration 0
+----------------
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 4
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Masters that need to be restored:4
+Edge intersection testing:
+    Number of edges             : 8212526
+    Number of edges to retest   : 24
+    Number of intersected edges : 315547
+
+
+Undo iteration 1
+----------------
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Merging all points on surface that
+- are used by only two boundary faces and
+- make an angle with a cosine of more than 0.5.
+
+Removing 72 straight edge points ...
+
+Edge intersection testing:
+    Number of edges             : 8212526
+    Number of edges to retest   : 680
+    Number of intersected edges : 315547
+
+Undo iteration 0
+----------------
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+
+Checking mesh manifoldness ...
+
+Checking initial mesh ...
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Detected 0 illegal faces (concave, zero area or negative cell pyramid volume)
+
+Adding in total 0 inter-processor patches to handle extrusion of non-manifold processor boundaries.
+
+Handling points with inconsistent layer specification ...
+
+Handling non-manifold points ...
+
+Checking patch manifoldness ...
+Outside of local patch is multiply connected across edges or points at 0 points.
+Set displacement to zero for all 0 non-manifold points
+
+Handling feature edges ...
+Set displacement to zero for points on 15845 feature edges
+
+Handling cells with warped patch faces ...
+Set displacement to zero on 0 warped faces since layer would be > 0.5 of the size of the bounding box.
+
+patch               faces    layers avg thickness[m]
+                                    near-wall overall
+-----               -----    ------ --------- -------
+outer_wall          35404    2      0.0647    0.126   
+main_road_walls     11296    2      0.0656    0.122   
+building_A          112964   3      0.0267    0.0914  
+building_B          128316   3      0.0267    0.0915  
+reactor_tower       3996     3      0.0376    0.13    
+storage_tank_1      1956     3      0.0374    0.126   
+storage_tank_2      1624     3      0.0348    0.117   
+storage_tank_3      1112     3      0.034     0.112   
+pipe_rack           9944     2      0.0333    0.0587  
+uav_obstacle_course 0        2      0         0       
+hazard_area         4788     2      0.0324    0.0631  
+ruins               4147     2      0.0333    0.0584  
+
+Selecting externalDisplacementMeshMover displacementMedialAxis
+displacementMedialAxis : Calculating distance to Medial Axis ...
+displacementMedialAxis : Smoothing normals ...
+    Iteration 0   residual 0.021232
+displacementMedialAxis : Inserting points on patch inlet if angle to nearest layer patch > 30 degrees.
+displacementMedialAxis : Inserting points on patch outlet if angle to nearest layer patch > 30 degrees.
+displacementMedialAxis : Inserting points on patch sides if angle to nearest layer patch > 30 degrees.
+displacementMedialAxis : Inserting points on patch ground if angle to nearest layer patch > 30 degrees.
+displacementMedialAxis : Inserting points on patch top if angle to nearest layer patch > 30 degrees.
+displacementMedialAxis : Smoothing normals in interior ...
+    Iteration 0   residual 0.0307371
+
+Layer addition iteration 0
+--------------------------
+
+Determining displacement for added points according to pointNormal ...
+Detected 0 points with point normal pointing through faces.
+Reset displacement at 0 points to average of surrounding points.
+
+displacementMedialAxis : Smoothing using Medial Axis ...
+displacementMedialAxis : Reducing layer thickness at 8850 nodes where thickness to medial axis distance is large 
+displacementMedialAxis : Removing isolated regions ...
+displacementMedialAxis : Number of isolated points extrusion stopped : 6532
+displacementMedialAxis : Smoothing field ...
+    Iteration 0   residual 0.00068945
+displacementMedialAxis : Moving mesh ...
+displacementMedialAxis : Iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 40
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+displacementMedialAxis : Iteration 1
+Moving mesh using displacement scaling : min:0.75  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 39
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+displacementMedialAxis : Iteration 2
+Moving mesh using displacement scaling : min:0.5625  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 31
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+displacementMedialAxis : Iteration 3
+Moving mesh using displacement scaling : min:0.421875  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 28
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+displacementMedialAxis : Iteration 4
+Moving mesh using displacement scaling : min:0.316406  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 28
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+displacementMedialAxis : Iteration 5
+displacementMedialAxis : Displacement scaling for error reduction set to 0.
+Moving mesh using displacement scaling : min:0.237305  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 25
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+displacementMedialAxis : Iteration 6
+Moving mesh using displacement scaling : min:0  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+displacementMedialAxis : Successfully moved mesh
+displacementMedialAxis : Finished moving mesh ...
+truncateDisplacement : Unextruded 0 faces due to non-consecutive vertices being extruded.
+truncateDisplacement : Unextruded 0 faces due to stringed edges with inconsistent extrusion.
+
+Setting up information for layer truncation ...
+
+Checking mesh with layer ...
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 16
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 48
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 8
+    faces on cells with determinant < 0.001                : 0
+Detected 72 illegal faces (concave, zero area or negative cell pyramid volume)
+Extruding 301511 out of 315547 faces (95.5519%). Removed extrusion at 47 faces.
+Added 810768 out of 881062 cells (92.0217%).
+
+
+Layer addition iteration 1
+--------------------------
+
+Determining displacement for added points according to pointNormal ...
+Detected 0 points with point normal pointing through faces.
+Reset displacement at 0 points to average of surrounding points.
+
+displacementMedialAxis : Smoothing using Medial Axis ...
+displacementMedialAxis : Reducing layer thickness at 8570 nodes where thickness to medial axis distance is large 
+displacementMedialAxis : Removing isolated regions ...
+displacementMedialAxis : Number of isolated points extrusion stopped : 10
+displacementMedialAxis : Smoothing field ...
+    Iteration 0   residual 0.000691851
+displacementMedialAxis : Moving mesh ...
+displacementMedialAxis : Iteration 0
+Moving mesh using displacement scaling : min:1  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 12
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+displacementMedialAxis : Iteration 1
+Moving mesh using displacement scaling : min:0.75  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 11
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+displacementMedialAxis : Iteration 2
+Moving mesh using displacement scaling : min:0.5625  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 3
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+displacementMedialAxis : Iteration 3
+Moving mesh using displacement scaling : min:0.421875  max:1
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+displacementMedialAxis : Successfully moved mesh
+displacementMedialAxis : Finished moving mesh ...
+truncateDisplacement : Unextruded 0 faces due to non-consecutive vertices being extruded.
+truncateDisplacement : Unextruded 0 faces due to stringed edges with inconsistent extrusion.
+
+Setting up information for layer truncation ...
+
+Checking mesh with layer ...
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Detected 0 illegal faces (concave, zero area or negative cell pyramid volume)
+Extruding 301499 out of 315547 faces (95.548%). Removed extrusion at 0 faces.
+Added 810372 out of 881062 cells (91.9767%).
+Edge intersection testing:
+    Number of edges             : 10659722
+    Number of edges to retest   : 0
+    Number of intersected edges : 1125919
+Writing 810372 added cells to cellSet addedCells
+Writing 508873 faces inside added layer to faceSet layerFaces
+
+Writing fields with layer information:
+    nSurfaceLayers    : actual number of layers
+    thickness         : overall layer thickness
+    thicknessFraction : overall layer thickness (fraction of desired thickness)
+
+
+patch               faces    layers   overall thickness
+                                      [m]       [%]
+-----               -----    ------   ---       ---
+outer_wall          35404    1.76     0.111     82.5    
+main_road_walls     11296    1.65     0.0996    74.9    
+building_A          112964   2.8      0.0855    91      
+building_B          128316   2.8      0.0861    91.6    
+reactor_tower       3996     2.77     0.123     89.3    
+storage_tank_1      1956     2.67     0.115     84.9    
+storage_tank_2      1624     2.66     0.104     83.5    
+storage_tank_3      1112     2.32     0.0874    73.6    
+pipe_rack           9944     1.49     0.0482    71.2    
+uav_obstacle_course 0        0        0         0       
+hazard_area         4788     1.78     0.0553    82.3    
+ruins               4147     1.67     0.0443    68.4    
+
+
+Removing zero-sized patches:
+    uav_obstacle_course type wall at position 14
+
+Layer mesh : cells:3407627  faces:10659722  points:3849225
+Cells per refinement level:
+    0	1379528
+    1	99359
+    2	415982
+    3	1512758
+Writing mesh to time constant
+Wrote mesh in = 125.791 s.
+Layers added in = 125.791 s.
+Checking final mesh ...
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-13                 : 0
+    faces with face-decomposition tet quality < 1e-15      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with skewness > 4   (internal) or 20  (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.02        : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.001                : 0
+Finished meshing without any errors
+Finished meshing in = 704.585 s.
+End
+

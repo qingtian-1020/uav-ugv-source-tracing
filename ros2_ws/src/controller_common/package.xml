@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>controller_common</name>
+  <version>0.0.1</version>
+  <description>Shared FSM states and interfaces for the Go2 unitree_guide controller.
+  This package is missing from the upstream click_navigation repository; the
+  sources are vendored from the same revision.</description>
+  <maintainer email="none@example.com">uav_dog_plume</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>hardware_interface</depend>
+  <depend>controller_interface</depend>
+  <depend>control_input_msgs</depend>
+  <depend>eigen</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,38 @@
+{
+  "_comment": [
+    "地图注册表：每张 world 对应一份地图资产。mapctl build/adopt 往 maps/candidates/<scene>/ 写候选，",
+    "验收通过后 use 才把候选的 manifest 复制成 config/static_navigation_map_<scene>.json。",
+    "加一个新场景 = 在这里加一条 + 跑一次 mapctl build，导航侧不用改代码。",
+    "fence 是厂区围墙范围（ENU），地面判定与覆盖度统计都用它；spawn 只用于落地验收的可达性检查。"
+  ],
+  "version": 1,
+  "candidates_root": "maps/candidates",
+  "scenes": {
+    "v8": {
+      "world": "worlds/chemical_plant_v8_gz.world",
+      "world_name": "chemical_plant",
+      "geometry": "worlds/v8_geometry.json",
+      "platforms": "config/platforms.json",
+      "manifest": "config/static_navigation_map_v8.json",
+      "cell_m": 0.3,
+      "origin": [0.0, 0.0, 0.0],
+      "shape": [340, 340, 36],
+      "fence": [0.0, 100.0, 0.0, 100.0],
+      "ground_band": [0.15, 0.9],
+      "spawn": [43.0, 3.0, 0.35]
+    },
+    "v4": {
+      "world": "worlds/chemical_plant_v4_gz.world",
+      "world_name": "chemical_plant_v4",
+      "geometry": "worlds/v4_geometry.json",
+      "platforms": "config/platforms_v4.json",
+      "manifest": "config/static_navigation_map_v4.json",
+      "cell_m": 0.3,
+      "origin": [-52.0, -40.0, 0.0],
+      "shape": [346, 266, 36],
+      "fence": [-50.0, 50.0, -40.0, 40.0],
+      "ground_band": [0.15, 0.9],
+      "spawn": [-4.0, -6.0, 0.45]
+    }
+  }
+}

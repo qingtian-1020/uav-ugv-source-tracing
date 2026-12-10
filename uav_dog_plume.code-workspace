@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../PX4-Autopilot"
+		},
+		{
+			"path": "../rosnav_ws/src/rosnav"
+		}
+	],
+	"settings": {}
+}

@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------------------
+# S3 pilot-plant hall SO2
+# ---------------------------------------------------------------------------
+source:
+  sourceType: point
+  # Release point, metres, GADEN frame (identical to the Gazebo world frame).
+  position: [62.2, 34.6, 1.6]
+  # chlorine (SO2 proxy, SG 2.48 vs 2.21)
+  # The enum only sets the specific gravity used by the buoyancy term.
+  gasType: 4
+
+deltaTime: 0.1
+windIterationDeltaTime: 1
+temperature: 298
+pressure: 1
+
+# Filament emission.  numFilaments_sec scales the mass release rate.
+filamentPPMcenter: 100
+# CENTIMETRES.  0.2 m requested -> 20 cm.
+filamentInitialSigma: 20
+# d(sigma^2)/dt in cm^2/s.  Requested growth 0.3 m/s^2 is read as
+# d(sigma)/dt = 0.3 m/s at sigma0, i.e. gamma = 2*sigma0*(dsigma/dt)
+# = 0.12 m^2/s = 1200 cm^2/s.
+filamentGrowthGamma: 1200
+# Upper bound on sigma [cm]; see make_gaden_project_v8.py.
+filamentMaxSigma: 400
+filamentNoise_std: 0.02
+numFilaments_sec: 70
+
+expectedNumIterations: 1800
+saveResults: true
+saveDeltaTime: 2.0
+preCalculateConcentrations: true
+
+# One steady wind map only, so the loop is pinned to index 0.
+windLooping:
+  loop: true
+  from: 0
+  to: 0

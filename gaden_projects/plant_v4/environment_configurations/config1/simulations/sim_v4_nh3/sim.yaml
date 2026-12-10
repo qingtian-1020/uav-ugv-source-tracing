@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------------------
+# v4 | storage_tank_1 drain flange, voxel-centred (k=0) | NH3 light gas | SE wind 135 deg | 4.0 m/s
+# ---------------------------------------------------------------------------
+source:
+  sourceType: point
+  # Leak point, metres, GADEN frame (identical to the Gazebo world frame).
+  position: [22.5, -19.5, 0.5]
+  # NH3 (methane proxy, SG 0.554 vs 0.587)
+  # The enum only sets the specific gravity used by the buoyancy term.
+  gasType: 1
+
+deltaTime: 0.1
+windIterationDeltaTime: 1
+temperature: 298
+pressure: 1
+
+# Filament emission.  numFilaments_sec scales the mass release rate.
+filamentPPMcenter: 100
+# CENTIMETRES.  0.35 m requested -> 35 cm.
+filamentInitialSigma: 30
+# d(sigma^2)/dt in cm^2/s = 2*sigma0*(dsigma/dt) with sigma0 and ds/dt in metres.
+filamentGrowthGamma: 900
+# 0 = no cap.  v4 filaments leave the 120x80 m domain in ~30-50 s, so
+# sigma stays around 2-3 m and the cap is not needed (and the shipped
+# 704 s field was produced without it).
+filamentMaxSigma: 0
+filamentNoise_std: 0.02
+numFilaments_sec: 110
+
+expectedNumIterations: 1800
+saveResults: true
+saveDeltaTime: 2.0
+preCalculateConcentrations: true
+
+# One steady wind map only, so the loop is pinned to index 0.
+windLooping:
+  loop: true
+  from: 0
+  to: 0

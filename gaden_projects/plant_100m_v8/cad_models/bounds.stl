@@ -1,0 +1,142 @@
+solid gaden_bounds
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex 0.000000 0.000000 0.000000
+      vertex 0.000000 99.999000 0.000000
+      vertex 0.000000 99.999000 29.999000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 0.000000 99.999000 29.999000
+      vertex 0.000000 99.999000 0.000000
+      vertex 0.000000 0.000000 0.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex 0.000000 0.000000 0.000000
+      vertex 0.000000 99.999000 29.999000
+      vertex 0.000000 0.000000 29.999000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 0.000000 0.000000 29.999000
+      vertex 0.000000 99.999000 29.999000
+      vertex 0.000000 0.000000 0.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 99.999000 0.000000 0.000000
+      vertex 99.999000 0.000000 29.999000
+      vertex 99.999000 99.999000 29.999000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex 99.999000 99.999000 29.999000
+      vertex 99.999000 0.000000 29.999000
+      vertex 99.999000 0.000000 0.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 99.999000 0.000000 0.000000
+      vertex 99.999000 99.999000 29.999000
+      vertex 99.999000 99.999000 0.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex 99.999000 99.999000 0.000000
+      vertex 99.999000 99.999000 29.999000
+      vertex 99.999000 0.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex 0.000000 0.000000 0.000000
+      vertex 0.000000 0.000000 29.999000
+      vertex 99.999000 0.000000 29.999000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex 99.999000 0.000000 29.999000
+      vertex 0.000000 0.000000 29.999000
+      vertex 0.000000 0.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex 0.000000 0.000000 0.000000
+      vertex 99.999000 0.000000 29.999000
+      vertex 99.999000 0.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex 99.999000 0.000000 0.000000
+      vertex 99.999000 0.000000 29.999000
+      vertex 0.000000 0.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex 0.000000 99.999000 0.000000
+      vertex 99.999000 99.999000 0.000000
+      vertex 99.999000 99.999000 29.999000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex 99.999000 99.999000 29.999000
+      vertex 99.999000 99.999000 0.000000
+      vertex 0.000000 99.999000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex 0.000000 99.999000 0.000000
+      vertex 99.999000 99.999000 29.999000
+      vertex 0.000000 99.999000 29.999000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex 0.000000 99.999000 29.999000
+      vertex 99.999000 99.999000 29.999000
+      vertex 0.000000 99.999000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex 0.000000 0.000000 29.999000
+      vertex 0.000000 99.999000 29.999000
+      vertex 99.999000 99.999000 29.999000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex 99.999000 99.999000 29.999000
+      vertex 0.000000 99.999000 29.999000
+      vertex 0.000000 0.000000 29.999000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex 0.000000 0.000000 29.999000
+      vertex 99.999000 99.999000 29.999000
+      vertex 99.999000 0.000000 29.999000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex 99.999000 0.000000 29.999000
+      vertex 99.999000 99.999000 29.999000
+      vertex 0.000000 0.000000 29.999000
+    endloop
+  endfacet
+endsolid gaden_bounds

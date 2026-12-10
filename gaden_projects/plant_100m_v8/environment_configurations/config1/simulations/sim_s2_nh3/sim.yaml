@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------------------
+# S2 tank-top NH3
+# ---------------------------------------------------------------------------
+source:
+  sourceType: point
+  # Release point, metres, GADEN frame (identical to the Gazebo world frame).
+  position: [26, 93.198, 4.5]
+  # methane (NH3 proxy, SG 0.554 vs 0.587)
+  # The enum only sets the specific gravity used by the buoyancy term.
+  gasType: 1
+
+deltaTime: 0.1
+windIterationDeltaTime: 1
+temperature: 298
+pressure: 1
+
+# Filament emission.  numFilaments_sec scales the mass release rate.
+filamentPPMcenter: 90
+# CENTIMETRES.  0.4 m requested -> 40 cm.
+filamentInitialSigma: 40
+# d(sigma^2)/dt in cm^2/s.  Requested growth 0.3 m/s^2 is read as
+# d(sigma)/dt = 0.3 m/s at sigma0, i.e. gamma = 2*sigma0*(dsigma/dt)
+# = 0.24 m^2/s = 2400 cm^2/s.
+filamentGrowthGamma: 2400
+# Upper bound on sigma [cm]; see make_gaden_project_v8.py.
+filamentMaxSigma: 400
+filamentNoise_std: 0.02
+numFilaments_sec: 90
+
+expectedNumIterations: 1800
+saveResults: true
+saveDeltaTime: 2.0
+preCalculateConcentrations: true
+
+# One steady wind map only, so the loop is pinned to index 0.
+windLooping:
+  loop: true
+  from: 0
+  to: 0

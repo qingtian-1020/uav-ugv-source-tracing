@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>click_nav_v8</name>
+  <version>1.2.0</version>
+  <description>
+    多平台点击导航（B2 机器狗 + 双无人机），基于 v8 厂区静态三维地图。
+    规划内核移植自 hxsdds/click_navigation，执行层改为本项目实际使用的
+    Gazebo 速度接口，并移除原版的 OS 文件锁与跨平台任务互斥，
+    使多台平台可以同时运动（改为规划期障碍 + 运行期软避让）。
+  </description>
+  <maintainer email="none@example.com">uav_dog_plume</maintainer>
+  <license>Apache-2.0</license>
+
+  <depend>rclpy</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+
+  <!-- 运行时真实 import 的第 3 方依赖：nav_core / grid_math / build_static_map 用 numpy 做体素运算 -->
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
+
+  <!-- launch 文件直接拉起 gz sim 与 ros_gz_bridge，二者缺失时仿真起不来 -->
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+
+  <!-- RViz 三机可视化：visual_bridge 发 TF/joint_states，三个 robot_state_publisher 发 URDF -->
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>visualization_msgs</exec_depend>
+
+  <!-- 传感器数学模型（sensor_suite 直接 import plume_bringup.sensor_model） -->
+  <exec_depend>plume_bringup</exec_depend>
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

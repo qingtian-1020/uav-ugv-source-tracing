@@ -1,0 +1,32 @@
+# 传感器真实性模型参数（plume_bringup/plume_sensor）
+#
+# 默认不加载：sensor_model 的默认值是 false，旧链路逐字节不变。
+# 只在 A/B 对照时显式引用：
+#   ros2 launch plume_bringup uav_gas_ab.launch.py sensor_model:=true
+#   ros2 run plume_bringup plume_sensor --ros-args --params-file <此文件>
+#
+# profile: ideal | fast | ec | mox | slow
+#   ideal  tau=0 全旁路，输出逐位等于真值（回归基线）
+#   fast   T90 = 5 s
+#   ec     T90 = 10 / 30 / 15 s（H2S / NH3 / SO2，工业泵吸式电化学，默认）
+#   mox    GADEN TGS2620 的 tau（rise 2.96 / fall 15.71）
+#   slow   T90 = 30 s，压力测试
+#
+# 注意：player_freq = 0.5 意味着浓度场每 2 s 才推进一帧，tau < 0.5 s 的档位在
+# 仿真里不可分辨（每帧到达前滤波器已 settled）。要验证"有滞后"，请用 ec 及以上。
+plume_sensor:
+  ros__parameters:
+    sensor_model: true
+    sensor_profile: "ec"
+    sensor_species: "H2S,NH3,SO2"
+    sensor_seed: 0
+
+    # 交叉敏感矩阵，K_ii = 1。本场景三源羽流零共享体素，最坏 K=0.15 时串扰
+    # 0.015 ppm < LOD，保持单位阵即可。换到真重叠场景必须重新标定并打开。
+    cross_matrix: "1,0,0;0,1,0;0,0,1"
+
+    # 风速计噪声（与 GADEN fake_anemometer 不同：速度 / 方向 / 垂直分开调）
+    wind_sigma_speed: 0.10
+    wind_sigma_dir: 0.05
+    wind_sigma_w: 0.05
+    wind_tau_noise: 2.0

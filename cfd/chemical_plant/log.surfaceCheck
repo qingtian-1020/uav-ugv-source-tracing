@@ -1,0 +1,1017 @@
+========== constant/triSurface/building_A.stl ==========
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : surfaceCheck constant/triSurface/building_A.stl
+Date   : Oct 20 2026
+Time   : 15:36:08
+Host   : "LAPTOP-4FPQSST2"
+PID    : 40409
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Reading surface from "constant/triSurface/building_A.stl" ...
+
+Statistics:
+Triangles    : 108
+Vertices     : 72
+Bounding Box : (-39.175 6.825 0) (-16.825 25.175 7.5)
+
+Region	Size
+------	----
+patch0	108
+
+
+Surface has no illegal triangles.
+
+Triangle quality (equilateral=1, collapsed=0):
+    0 .. 0.05  : 0.185185
+    0.05 .. 0.1  : 0.481481
+    0.1 .. 0.15  : 0
+    0.15 .. 0.2  : 0
+    0.2 .. 0.25  : 0
+    0.25 .. 0.3  : 0
+    0.3 .. 0.35  : 0
+    0.35 .. 0.4  : 0
+    0.4 .. 0.45  : 0
+    0.45 .. 0.5  : 0.037037
+    0.5 .. 0.55  : 0.0740741
+    0.55 .. 0.6  : 0
+    0.6 .. 0.65  : 0.0740741
+    0.65 .. 0.7  : 0
+    0.7 .. 0.75  : 0
+    0.75 .. 0.8  : 0.148148
+    0.8 .. 0.85  : 0
+    0.85 .. 0.9  : 0
+    0.9 .. 0.95  : 0
+    0.95 .. 1  : 0
+
+    min 0.0244873 for triangle 3
+    max 0.7682 for triangle 37
+
+Edges:
+    min 0.25 for edge 93 points (-32.125 9 0)(-31.875 9 0)
+    max 23.2433 for edge 4 points (-17 24.825 0)(-39 24.825 7.5)
+
+Checking for points less than 1e-6 of bounding box ((22.35 18.35 7.5) metre) apart.
+Found 0 nearby points.
+
+Surface is closed. All edges connected to two faces.
+
+Number of unconnected parts : 9
+Splitting surface into parts ...
+
+Writing zoning to "zone_building_A.vtk"...
+
+writing part 0 size 12 to "building_A_0.obj"
+writing part 1 size 12 to "building_A_1.obj"
+writing part 2 size 12 to "building_A_2.obj"
+writing part 3 size 12 to "building_A_3.obj"
+writing part 4 size 12 to "building_A_4.obj"
+writing part 5 size 12 to "building_A_5.obj"
+writing part 6 size 12 to "building_A_6.obj"
+writing part 7 size 12 to "building_A_7.obj"
+writing part 8 size 12 to "building_A_8.obj"
+
+Number of zones (connected area with consistent normal) : 9
+More than one normal orientation.
+
+
+End
+
+========== constant/triSurface/building_B.stl ==========
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : surfaceCheck constant/triSurface/building_B.stl
+Date   : Oct 20 2026
+Time   : 15:36:08
+Host   : "LAPTOP-4FPQSST2"
+PID    : 40410
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Reading surface from "constant/triSurface/building_B.stl" ...
+
+Statistics:
+Triangles    : 120
+Vertices     : 80
+Bounding Box : (9.825 7.825 0) (34.175 32.175 7.5)
+
+Region	Size
+------	----
+patch0	120
+
+
+Surface has no illegal triangles.
+
+Triangle quality (equilateral=1, collapsed=0):
+    0 .. 0.05  : 0.166667
+    0.05 .. 0.1  : 0.466667
+    0.1 .. 0.15  : 0.0333333
+    0.15 .. 0.2  : 0
+    0.2 .. 0.25  : 0
+    0.25 .. 0.3  : 0
+    0.3 .. 0.35  : 0
+    0.35 .. 0.4  : 0
+    0.4 .. 0.45  : 0.1
+    0.45 .. 0.5  : 0
+    0.5 .. 0.55  : 0
+    0.55 .. 0.6  : 0
+    0.6 .. 0.65  : 0.1
+    0.65 .. 0.7  : 0
+    0.7 .. 0.75  : 0
+    0.75 .. 0.8  : 0.133333
+    0.8 .. 0.85  : 0
+    0.85 .. 0.9  : 0
+    0.9 .. 0.95  : 0
+    0.95 .. 1  : 0
+
+    min 0.0224476 for triangle 15
+    max 0.767972 for triangle 97
+
+Edges:
+    min 0.25 for edge 111 points (17.875 14 0)(18.125 14 0)
+    max 25.1446 for edge 1 points (9.825 32 7.5)(9.825 8 0)
+
+Checking for points less than 1e-6 of bounding box ((24.35 24.35 7.5) metre) apart.
+Found 0 nearby points.
+
+Surface is closed. All edges connected to two faces.
+
+Number of unconnected parts : 10
+Splitting surface into parts ...
+
+Writing zoning to "zone_building_B.vtk"...
+
+writing part 0 size 12 to "building_B_0.obj"
+writing part 1 size 12 to "building_B_1.obj"
+writing part 2 size 12 to "building_B_2.obj"
+writing part 3 size 12 to "building_B_3.obj"
+writing part 4 size 12 to "building_B_4.obj"
+writing part 5 size 12 to "building_B_5.obj"
+writing part 6 size 12 to "building_B_6.obj"
+writing part 7 size 12 to "building_B_7.obj"
+writing part 8 size 12 to "building_B_8.obj"
+writing part 9 size 12 to "building_B_9.obj"
+
+Number of zones (connected area with consistent normal) : 10
+More than one normal orientation.
+
+
+End
+
+========== constant/triSurface/hazard_area.stl ==========
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : surfaceCheck constant/triSurface/hazard_area.stl
+Date   : Oct 20 2026
+Time   : 15:36:08
+Host   : "LAPTOP-4FPQSST2"
+PID    : 40411
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Reading surface from "constant/triSurface/hazard_area.stl" ...
+
+Statistics:
+Triangles    : 268
+Vertices     : 138
+Bounding Box : (-32 -25 0) (-24 -19 3.45)
+
+Region	Size
+------	----
+patch0	268
+
+
+Surface has no illegal triangles.
+
+Triangle quality (equilateral=1, collapsed=0):
+    0 .. 0.05  : 0.0298507
+    0.05 .. 0.1  : 0.477612
+    0.1 .. 0.15  : 0
+    0.15 .. 0.2  : 0.477612
+    0.2 .. 0.25  : 0
+    0.25 .. 0.3  : 0
+    0.3 .. 0.35  : 0
+    0.35 .. 0.4  : 0
+    0.4 .. 0.45  : 0
+    0.45 .. 0.5  : 0
+    0.5 .. 0.55  : 0
+    0.55 .. 0.6  : 0
+    0.6 .. 0.65  : 0
+    0.65 .. 0.7  : 0
+    0.7 .. 0.75  : 0.0149254
+    0.75 .. 0.8  : 0
+    0.8 .. 0.85  : 0
+    0.85 .. 0.9  : 0
+    0.9 .. 0.95  : 0
+    0.95 .. 1  : 0
+
+    min 0.019242 for triangle 1
+    max 0.739008 for triangle 3
+
+Edges:
+    min 0.1 for edge 0 points (-32 -25 0)(-32 -25 0.1)
+    max 10 for edge 7 points (-32 -19 0)(-24 -25 0)
+
+Checking for points less than 1e-6 of bounding box ((8 6 3.45) metre) apart.
+Found 0 nearby points.
+
+Surface is closed. All edges connected to two faces.
+
+Number of unconnected parts : 2
+Splitting surface into parts ...
+
+Writing zoning to "zone_hazard_area.vtk"...
+
+writing part 0 size 12 to "hazard_area_0.obj"
+writing part 1 size 256 to "hazard_area_1.obj"
+
+Number of zones (connected area with consistent normal) : 2
+More than one normal orientation.
+
+
+End
+
+========== constant/triSurface/main_road_walls.stl ==========
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : surfaceCheck constant/triSurface/main_road_walls.stl
+Date   : Oct 20 2026
+Time   : 15:36:08
+Host   : "LAPTOP-4FPQSST2"
+PID    : 40412
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Reading surface from "constant/triSurface/main_road_walls.stl" ...
+
+Statistics:
+Triangles    : 24
+Vertices     : 16
+Bounding Box : (-39 -10.625 0) (39 -1.375 2)
+
+Region	Size
+------	----
+patch0	24
+
+
+Surface has no illegal triangles.
+
+Triangle quality (equilateral=1, collapsed=0):
+    0 .. 0.05  : 0.666667
+    0.05 .. 0.1  : 0
+    0.1 .. 0.15  : 0
+    0.15 .. 0.2  : 0.333333
+    0.2 .. 0.25  : 0
+    0.25 .. 0.3  : 0
+    0.3 .. 0.35  : 0
+    0.35 .. 0.4  : 0
+    0.4 .. 0.45  : 0
+    0.45 .. 0.5  : 0
+    0.5 .. 0.55  : 0
+    0.55 .. 0.6  : 0
+    0.6 .. 0.65  : 0
+    0.65 .. 0.7  : 0
+    0.7 .. 0.75  : 0
+    0.75 .. 0.8  : 0
+    0.8 .. 0.85  : 0
+    0.85 .. 0.9  : 0
+    0.9 .. 0.95  : 0
+    0.95 .. 1  : 0
+
+    min 0.00493457 for triangle 3
+    max 0.189489 for triangle 0
+
+Edges:
+    min 0.25 for edge 2 points (-39 -1.625 2)(-39 -1.375 2)
+    max 78.0256 for edge 4 points (39 -1.625 0)(-39 -1.625 2)
+
+Checking for points less than 1e-6 of bounding box ((78 9.25 2) metre) apart.
+Found 0 nearby points.
+
+Surface is closed. All edges connected to two faces.
+
+Number of unconnected parts : 2
+Splitting surface into parts ...
+
+Writing zoning to "zone_main_road_walls.vtk"...
+
+writing part 0 size 12 to "main_road_walls_0.obj"
+writing part 1 size 12 to "main_road_walls_1.obj"
+
+Number of zones (connected area with consistent normal) : 2
+More than one normal orientation.
+
+
+End
+
+========== constant/triSurface/outer_wall.stl ==========
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : surfaceCheck constant/triSurface/outer_wall.stl
+Date   : Oct 20 2026
+Time   : 15:36:08
+Host   : "LAPTOP-4FPQSST2"
+PID    : 40413
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Reading surface from "constant/triSurface/outer_wall.stl" ...
+
+Statistics:
+Triangles    : 60
+Vertices     : 40
+Bounding Box : (-48.25 -38.25 0) (48.25 38.25 3)
+
+Region	Size
+------	----
+patch0	60
+
+
+Surface has no illegal triangles.
+
+Triangle quality (equilateral=1, collapsed=0):
+    0 .. 0.05  : 0.466667
+    0.05 .. 0.1  : 0.0666667
+    0.1 .. 0.15  : 0.133333
+    0.15 .. 0.2  : 0
+    0.2 .. 0.25  : 0.333333
+    0.25 .. 0.3  : 0
+    0.3 .. 0.35  : 0
+    0.35 .. 0.4  : 0
+    0.4 .. 0.45  : 0
+    0.45 .. 0.5  : 0
+    0.5 .. 0.55  : 0
+    0.55 .. 0.6  : 0
+    0.6 .. 0.65  : 0
+    0.65 .. 0.7  : 0
+    0.7 .. 0.75  : 0
+    0.75 .. 0.8  : 0
+    0.8 .. 0.85  : 0
+    0.85 .. 0.9  : 0
+    0.9 .. 0.95  : 0
+    0.95 .. 1  : 0
+
+    min 0.00801854 for triangle 3
+    max 0.249665 for triangle 0
+
+Edges:
+    min 0.5 for edge 2 points (-48 37.75 3)(-48 38.25 3)
+    max 96.0469 for edge 4 points (48 37.75 0)(-48 37.75 3)
+
+Checking for points less than 1e-6 of bounding box ((96.5 76.5 3) metre) apart.
+Found 0 nearby points.
+
+Surface is closed. All edges connected to two faces.
+
+Number of unconnected parts : 5
+Splitting surface into parts ...
+
+Writing zoning to "zone_outer_wall.vtk"...
+
+writing part 0 size 12 to "outer_wall_0.obj"
+writing part 1 size 12 to "outer_wall_1.obj"
+writing part 2 size 12 to "outer_wall_2.obj"
+writing part 3 size 12 to "outer_wall_3.obj"
+writing part 4 size 12 to "outer_wall_4.obj"
+
+Number of zones (connected area with consistent normal) : 5
+More than one normal orientation.
+
+
+End
+
+========== constant/triSurface/pipe_rack.stl ==========
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : surfaceCheck constant/triSurface/pipe_rack.stl
+Date   : Oct 20 2026
+Time   : 15:36:08
+Host   : "LAPTOP-4FPQSST2"
+PID    : 40414
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Reading surface from "constant/triSurface/pipe_rack.stl" ...
+
+Statistics:
+Triangles    : 60
+Vertices     : 40
+Bounding Box : (13.825 0.825 0) (24.175 7.175 7)
+
+Region	Size
+------	----
+patch0	60
+
+
+Surface has no illegal triangles.
+
+Triangle quality (equilateral=1, collapsed=0):
+    0 .. 0.05  : 0
+    0.05 .. 0.1  : 0.666667
+    0.1 .. 0.15  : 0
+    0.15 .. 0.2  : 0
+    0.2 .. 0.25  : 0
+    0.25 .. 0.3  : 0
+    0.3 .. 0.35  : 0
+    0.35 .. 0.4  : 0
+    0.4 .. 0.45  : 0
+    0.45 .. 0.5  : 0
+    0.5 .. 0.55  : 0
+    0.55 .. 0.6  : 0
+    0.6 .. 0.65  : 0
+    0.65 .. 0.7  : 0.0666667
+    0.7 .. 0.75  : 0
+    0.75 .. 0.8  : 0.266667
+    0.8 .. 0.85  : 0
+    0.85 .. 0.9  : 0
+    0.9 .. 0.95  : 0
+    0.95 .. 1  : 0
+
+    min 0.0538202 for triangle 49
+    max 0.7698 for triangle 15
+
+Edges:
+    min 0.349998 for edge 39 points (23.825 0.825 0)(24.175 0.825 0)
+    max 11.6619 for edge 79 points (14 7 6.325)(24 1 6.325)
+
+Checking for points less than 1e-6 of bounding box ((10.35 6.35 7) metre) apart.
+Found 0 nearby points.
+
+Surface is closed. All edges connected to two faces.
+
+Number of unconnected parts : 5
+Splitting surface into parts ...
+
+Writing zoning to "zone_pipe_rack.vtk"...
+
+writing part 0 size 12 to "pipe_rack_0.obj"
+writing part 1 size 12 to "pipe_rack_1.obj"
+writing part 2 size 12 to "pipe_rack_2.obj"
+writing part 3 size 12 to "pipe_rack_3.obj"
+writing part 4 size 12 to "pipe_rack_4.obj"
+
+Number of zones (connected area with consistent normal) : 5
+More than one normal orientation.
+
+
+End
+
+========== constant/triSurface/reactor_tower.stl ==========
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : surfaceCheck constant/triSurface/reactor_tower.stl
+Date   : Oct 20 2026
+Time   : 15:36:08
+Host   : "LAPTOP-4FPQSST2"
+PID    : 40415
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Reading surface from "constant/triSurface/reactor_tower.stl" ...
+
+Statistics:
+Triangles    : 512
+Vertices     : 259
+Bounding Box : (6 -24 0) (10 -20 16)
+
+Region	Size
+------	----
+patch0	512
+
+
+Surface has no illegal triangles.
+
+Triangle quality (equilateral=1, collapsed=0):
+    0 .. 0.05  : 0.5
+    0.05 .. 0.1  : 0
+    0.1 .. 0.15  : 0
+    0.15 .. 0.2  : 0.5
+    0.2 .. 0.25  : 0
+    0.25 .. 0.3  : 0
+    0.3 .. 0.35  : 0
+    0.35 .. 0.4  : 0
+    0.4 .. 0.45  : 0
+    0.45 .. 0.5  : 0
+    0.5 .. 0.55  : 0
+    0.55 .. 0.6  : 0
+    0.6 .. 0.65  : 0
+    0.65 .. 0.7  : 0
+    0.7 .. 0.75  : 0
+    0.75 .. 0.8  : 0
+    0.8 .. 0.85  : 0
+    0.85 .. 0.9  : 0
+    0.9 .. 0.95  : 0
+    0.95 .. 1  : 0
+
+    min 0.0100718 for triangle 377
+    max 0.150548 for triangle 271
+
+Edges:
+    min 0.0392528 for edge 567 points (7.60193 -21.9608 10)(7.60769 -21.922 10)
+    max 10.0019 for edge 35 points (9.66294 -20.8889 0)(9.76384 -21.0572 10)
+
+Checking for points less than 1e-6 of bounding box ((4 4 16) metre) apart.
+Found 0 nearby points.
+
+Surface is closed. All edges connected to two faces.
+
+Number of unconnected parts : 2
+Splitting surface into parts ...
+
+Writing zoning to "zone_reactor_tower.vtk"...
+
+writing part 0 size 256 to "reactor_tower_0.obj"
+writing part 1 size 256 to "reactor_tower_1.obj"
+
+Number of zones (connected area with consistent normal) : 2
+More than one normal orientation.
+
+
+End
+
+========== constant/triSurface/ruins.stl ==========
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : surfaceCheck constant/triSurface/ruins.stl
+Date   : Oct 20 2026
+Time   : 15:36:08
+Host   : "LAPTOP-4FPQSST2"
+PID    : 40416
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Reading surface from "constant/triSurface/ruins.stl" ...
+
+Statistics:
+Triangles    : 84
+Vertices     : 56
+Bounding Box : (-41.2234 -33.5631 0) (-28.4997 -26.2738 3)
+
+Region	Size
+------	----
+patch0	84
+
+
+Surface has no illegal triangles.
+
+Triangle quality (equilateral=1, collapsed=0):
+    0 .. 0.05  : 0
+    0.05 .. 0.1  : 0
+    0.1 .. 0.15  : 0.047619
+    0.15 .. 0.2  : 0.0952381
+    0.2 .. 0.25  : 0
+    0.25 .. 0.3  : 0.047619
+    0.3 .. 0.35  : 0
+    0.35 .. 0.4  : 0
+    0.4 .. 0.45  : 0
+    0.45 .. 0.5  : 0
+    0.5 .. 0.55  : 0
+    0.55 .. 0.6  : 0.047619
+    0.6 .. 0.65  : 0.0952381
+    0.65 .. 0.7  : 0
+    0.7 .. 0.75  : 0.380952
+    0.75 .. 0.8  : 0.285714
+    0.8 .. 0.85  : 0
+    0.85 .. 0.9  : 0
+    0.9 .. 0.95  : 0
+    0.95 .. 1  : 0
+
+    min 0.119027 for triangle 3
+    max 0.7698 for triangle 75
+
+Edges:
+    min 0.35 for edge 20 points (-35.4268 -28.5051 2)(-35.2746 -28.19 2)
+    max 5.40833 for edge 4 points (-36.7766 -26.6129 0)(-41.1368 -27.7262 3)
+
+Checking for points less than 1e-6 of bounding box ((12.7237 7.28935 3) metre) apart.
+Found 0 nearby points.
+
+Surface is closed. All edges connected to two faces.
+
+Number of unconnected parts : 7
+Splitting surface into parts ...
+
+Writing zoning to "zone_ruins.vtk"...
+
+writing part 0 size 12 to "ruins_0.obj"
+writing part 1 size 12 to "ruins_1.obj"
+writing part 2 size 12 to "ruins_2.obj"
+writing part 3 size 12 to "ruins_3.obj"
+writing part 4 size 12 to "ruins_4.obj"
+writing part 5 size 12 to "ruins_5.obj"
+writing part 6 size 12 to "ruins_6.obj"
+
+Number of zones (connected area with consistent normal) : 7
+More than one normal orientation.
+
+
+End
+
+========== constant/triSurface/storage_tank_1.stl ==========
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : surfaceCheck constant/triSurface/storage_tank_1.stl
+Date   : Oct 20 2026
+Time   : 15:36:08
+Host   : "LAPTOP-4FPQSST2"
+PID    : 40417
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Reading surface from "constant/triSurface/storage_tank_1.stl" ...
+
+Statistics:
+Triangles    : 256
+Vertices     : 130
+Bounding Box : (20 -25 0) (24 -21 5)
+
+Region	Size
+------	----
+patch0	256
+
+
+Surface has no illegal triangles.
+
+Triangle quality (equilateral=1, collapsed=0):
+    0 .. 0.05  : 0
+    0.05 .. 0.1  : 0.5
+    0.1 .. 0.15  : 0
+    0.15 .. 0.2  : 0.5
+    0.2 .. 0.25  : 0
+    0.25 .. 0.3  : 0
+    0.3 .. 0.35  : 0
+    0.35 .. 0.4  : 0
+    0.4 .. 0.45  : 0
+    0.45 .. 0.5  : 0
+    0.5 .. 0.55  : 0
+    0.55 .. 0.6  : 0
+    0.6 .. 0.65  : 0
+    0.65 .. 0.7  : 0
+    0.7 .. 0.75  : 0
+    0.75 .. 0.8  : 0
+    0.8 .. 0.85  : 0
+    0.85 .. 0.9  : 0
+    0.9 .. 0.95  : 0
+    0.95 .. 1  : 0
+
+    min 0.0603424 for triangle 29
+    max 0.150545 for triangle 20
+
+Edges:
+    min 0.19627 for edge 45 points (23.4142 -21.5858 0)(23.546 -21.7312 0)
+    max 5.00385 for edge 17 points (23.9139 -22.4194 0)(23.9616 -22.6098 5)
+
+Checking for points less than 1e-6 of bounding box ((4 4 5) metre) apart.
+Found 0 nearby points.
+
+Surface is closed. All edges connected to two faces.
+
+Number of unconnected parts : 1
+
+Number of zones (connected area with consistent normal) : 1
+
+
+End
+
+========== constant/triSurface/storage_tank_2.stl ==========
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : surfaceCheck constant/triSurface/storage_tank_2.stl
+Date   : Oct 20 2026
+Time   : 15:36:08
+Host   : "LAPTOP-4FPQSST2"
+PID    : 40418
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Reading surface from "constant/triSurface/storage_tank_2.stl" ...
+
+Statistics:
+Triangles    : 256
+Vertices     : 130
+Bounding Box : (30.3 -24.7 0) (33.7 -21.3 4.2)
+
+Region	Size
+------	----
+patch0	256
+
+
+Surface has no illegal triangles.
+
+Triangle quality (equilateral=1, collapsed=0):
+    0 .. 0.05  : 0
+    0.05 .. 0.1  : 0.5
+    0.1 .. 0.15  : 0
+    0.15 .. 0.2  : 0.5
+    0.2 .. 0.25  : 0
+    0.25 .. 0.3  : 0
+    0.3 .. 0.35  : 0
+    0.35 .. 0.4  : 0
+    0.4 .. 0.45  : 0
+    0.45 .. 0.5  : 0
+    0.5 .. 0.55  : 0
+    0.55 .. 0.6  : 0
+    0.6 .. 0.65  : 0
+    0.65 .. 0.7  : 0
+    0.7 .. 0.75  : 0
+    0.75 .. 0.8  : 0
+    0.8 .. 0.85  : 0
+    0.85 .. 0.9  : 0
+    0.9 .. 0.95  : 0
+    0.95 .. 1  : 0
+
+    min 0.0610583 for triangle 41
+    max 0.150545 for triangle 28
+
+Edges:
+    min 0.166828 for edge 63 points (32.8014 -21.5007 0)(32.9445 -21.5865 0)
+    max 4.20331 for edge 71 points (32.6506 -21.4294 0)(32.8014 -21.5007 4.2)
+
+Checking for points less than 1e-6 of bounding box ((3.4 3.4 4.2) metre) apart.
+Found 0 nearby points.
+
+Surface is closed. All edges connected to two faces.
+
+Number of unconnected parts : 1
+
+Number of zones (connected area with consistent normal) : 1
+
+
+End
+
+========== constant/triSurface/storage_tank_3.stl ==========
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : surfaceCheck constant/triSurface/storage_tank_3.stl
+Date   : Oct 20 2026
+Time   : 15:36:08
+Host   : "LAPTOP-4FPQSST2"
+PID    : 40419
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Reading surface from "constant/triSurface/storage_tank_3.stl" ...
+
+Statistics:
+Triangles    : 256
+Vertices     : 130
+Bounding Box : (40.6 -24.4 0) (43.4 -21.6 3.4)
+
+Region	Size
+------	----
+patch0	256
+
+
+Surface has no illegal triangles.
+
+Triangle quality (equilateral=1, collapsed=0):
+    0 .. 0.05  : 0
+    0.05 .. 0.1  : 0.5
+    0.1 .. 0.15  : 0
+    0.15 .. 0.2  : 0.5
+    0.2 .. 0.25  : 0
+    0.25 .. 0.3  : 0
+    0.3 .. 0.35  : 0
+    0.35 .. 0.4  : 0
+    0.4 .. 0.45  : 0
+    0.45 .. 0.5  : 0
+    0.5 .. 0.55  : 0
+    0.55 .. 0.6  : 0
+    0.6 .. 0.65  : 0
+    0.65 .. 0.7  : 0
+    0.7 .. 0.75  : 0
+    0.75 .. 0.8  : 0
+    0.8 .. 0.85  : 0
+    0.85 .. 0.9  : 0
+    0.9 .. 0.95  : 0
+    0.95 .. 1  : 0
+
+    min 0.0621108 for triangle 49
+    max 0.150546 for triangle 52
+
+Edges:
+    min 0.137387 for edge 75 points (42.4064 -21.6603 0)(42.5358 -21.7066 0)
+    max 3.40277 for edge 83 points (42.2731 -21.6269 0)(42.4064 -21.6603 3.4)
+
+Checking for points less than 1e-6 of bounding box ((2.8 2.8 3.4) metre) apart.
+Found 0 nearby points.
+
+Surface is closed. All edges connected to two faces.
+
+Number of unconnected parts : 1
+
+Number of zones (connected area with consistent normal) : 1
+
+
+End
+
+========== constant/triSurface/uav_obstacle_course.stl ==========
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : surfaceCheck constant/triSurface/uav_obstacle_course.stl
+Date   : Oct 20 2026
+Time   : 15:36:08
+Host   : "LAPTOP-4FPQSST2"
+PID    : 40420
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Reading surface from "constant/triSurface/uav_obstacle_course.stl" ...
+
+Statistics:
+Triangles    : 72
+Vertices     : 48
+Bounding Box : (-6.175 -29.3 0) (7.3 -16.825 6)
+
+Region	Size
+------	----
+patch0	72
+
+
+Surface has no illegal triangles.
+
+Triangle quality (equilateral=1, collapsed=0):
+    0 .. 0.05  : 0
+    0.05 .. 0.1  : 0.333333
+    0.1 .. 0.15  : 0
+    0.15 .. 0.2  : 0.222222
+    0.2 .. 0.25  : 0.111111
+    0.25 .. 0.3  : 0
+    0.3 .. 0.35  : 0
+    0.35 .. 0.4  : 0
+    0.4 .. 0.45  : 0
+    0.45 .. 0.5  : 0
+    0.5 .. 0.55  : 0
+    0.55 .. 0.6  : 0
+    0.6 .. 0.65  : 0
+    0.65 .. 0.7  : 0
+    0.7 .. 0.75  : 0
+    0.75 .. 0.8  : 0.333333
+    0.8 .. 0.85  : 0
+    0.85 .. 0.9  : 0
+    0.9 .. 0.95  : 0
+    0.95 .. 1  : 0
+
+    min 0.0852702 for triangle 24
+    max 0.7698 for triangle 29
+
+Edges:
+    min 0.349998 for edge 2 points (-6.175 -23.175 6)(-6.175 -22.825 6)
+    max 6.30971 for edge 43 points (-6.175 -16.85 5.625)(-5.825 -23.15 5.625)
+
+Checking for points less than 1e-6 of bounding box ((13.475 12.475 6) metre) apart.
+Found 0 nearby points.
+
+Surface is closed. All edges connected to two faces.
+
+Number of unconnected parts : 6
+Splitting surface into parts ...
+
+Writing zoning to "zone_uav_obstacle_course.vtk"...
+
+writing part 0 size 12 to "uav_obstacle_course_0.obj"
+writing part 1 size 12 to "uav_obstacle_course_1.obj"
+writing part 2 size 12 to "uav_obstacle_course_2.obj"
+writing part 3 size 12 to "uav_obstacle_course_3.obj"
+writing part 4 size 12 to "uav_obstacle_course_4.obj"
+writing part 5 size 12 to "uav_obstacle_course_5.obj"
+
+Number of zones (connected area with consistent normal) : 6
+More than one normal orientation.
+
+
+End
+

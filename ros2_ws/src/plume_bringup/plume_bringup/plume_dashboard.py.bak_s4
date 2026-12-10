@@ -1,0 +1,482 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""plume_dashboard.py -- 2D 出图存档台（汇报用）。
+
+定位（与 RViz 分工）
+    RViz 负责三维观察与算法调参（可转视角、看粒子云、看雷达点云）；
+    本节点负责**可复现的出图与存档**：固定版式、结论式标题、每秒一张 PNG。
+    RViz 里没有曲线图 display，也没有"自动存图"能力，这两件事只能放这里。
+
+三个面板
+    左  俯视浓度热力图（跟随切片高度）+ 建筑底图 + 三源真值 + 无人机位置/轨迹
+        + **STE 估计源与 1σ 椭圆**（这一步是关键：报告里要能一眼看出偏差）
+    右上 各物种浓度-时间曲线（飞机当前位置，取自 /plume/uav/gas_ppm，5 Hz）
+    右下 STE 收敛曲线：σ [m] 与有效粒子比 ESS（左右双纵轴）
+
+为什么是单线程
+    早期版本用「后台 rclpy 线程 + Tk 主线程」双线程模型，回调异常被 executor
+    吞掉、stdout 又因 SIGTERM 不 flush，故障完全不可观测。现在全部工作放在
+    Tk 定时器回调里：rclpy.spin_once 泵订阅、call_async + 自旋等待服务响应。
+    单线程、确定性、崩溃必有堆栈。
+
+存档（出图存档台）
+    <snapshot_dir>/plume_slice_latest.png      每秒覆盖最后一次，作为"实时图"
+    <snapshot_dir>/frames/frame_%06d.png       每秒一张递增帧（series:=true 默认开），
+                                               汇报取图 / ffmpeg 合成延时视频
+    计数：1 Hz × 10 min ≈ 600 帧 ≈ 50 MB，长期跑请换 series_every 或清 frames/
+"""
+import json
+import math
+import os
+import time
+from collections import deque
+
+import matplotlib
+matplotlib.use("TkAgg")
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.patches import Circle, Ellipse, FancyArrow, Rectangle
+
+import rclpy
+from geometry_msgs.msg import PoseStamped
+from nav_msgs.msg import Odometry
+from rclpy.node import Node
+from std_msgs.msg import Float32MultiArray
+
+from gaden_msgs.srv import GasPosition
+
+SPECIES_RGB = {"H2S": (1.0, 0.30, 0.30),
+               "NH3": (0.40, 0.60, 1.0),
+               "SO2": (0.35, 0.90, 0.45)}
+BG = "#15151c"
+PANEL = "#0d0d14"
+
+# 本机 Ubuntu 默认不带任何 CJK 字体（fc-list 里 CJK 命中数为 0），中文标签会
+# 全变成豆腐块。这里探测一次：有中文字体就用中文，没有就退回英文。
+# 装了 fonts-noto-cjk 之后无需改代码，重启节点即自动变回中文。
+CJK_FONTS = ("Noto Sans CJK SC", "Noto Sans CJK JP", "WenQuanYi Zen Hei",
+             "Source Han Sans SC", "Source Han Sans CN", "Droid Sans Fallback",
+             "SimHei", "Microsoft YaHei", "AR PL UMing CN")
+ZH = False
+
+
+def setup_font():
+    """返回选中的中文字体名；没有则返回 None（ZH 保持 False）。"""
+    global ZH
+    from matplotlib import font_manager
+    have = {f.name for f in font_manager.fontManager.ttflist}
+    for cand in CJK_FONTS:
+        if cand in have:
+            plt.rcParams["font.sans-serif"] = (
+                [cand] + list(plt.rcParams["font.sans-serif"]))
+            plt.rcParams["axes.unicode_minus"] = False
+            ZH = True
+            return cand
+    return None
+
+
+def T(zh, en):
+    """按字体可用性选标签。"""
+    return zh if ZH else en
+
+
+class DashboardNode(Node):
+
+    def __init__(self):
+        super().__init__("plume_dashboard")
+        d = self.declare_parameter
+        d("odor_service", "/odor_value")
+        d("odom_topic", "/uav/odom")
+        d("gas_topic", "/plume/uav/gas_ppm")
+        d("ste_topic", "/ste/info")
+        d("rate", 1.0)
+        d("step", 2.5)
+        d("x_min", 1.0)
+        d("x_max", 99.0)
+        d("y_min", 1.0)
+        d("y_max", 99.0)
+        d("z_mode", "drone")
+        d("z_fixed", 2.0)
+        d("log_max", 5000.0)
+        d("history", 600)
+        d("series", True)          # 出图存档台：默认每秒一张帧
+        d("series_every", 1.0)
+        d("geometry_json",
+          os.path.expanduser("~/uav_dog_plume/worlds/v8_geometry.json"))
+        d("snapshot_dir", os.path.expanduser("~/uav_dog_plume/dashboards"))
+        d("sources", "H2S:24.5,25.5;NH3:26.5,93.5;SO2:62.5,34.5")
+        d("label_map", "propanol:H2S,methane:NH3,chlorine:SO2")
+
+        g = lambda n: self.get_parameter(n).value  # noqa: E731
+        self.z_mode = str(g("z_mode"))
+        self.z_fixed = float(g("z_fixed"))
+        self.log_max = max(float(g("log_max")), 10.0)
+        self.snapshot_dir = str(g("snapshot_dir"))
+        self.series = bool(g("series"))
+        self.series_every = max(0.2, float(g("series_every")))
+        os.makedirs(self.snapshot_dir, exist_ok=True)
+        self.frames_dir = os.path.join(self.snapshot_dir, "frames")
+        if self.series:
+            os.makedirs(self.frames_dir, exist_ok=True)
+
+        self.rename = {}
+        for pair in str(g("label_map")).split(","):
+            if ":" in pair:
+                k, v = pair.split(":", 1)
+                self.rename[k.strip()] = v.strip()
+
+        self.xs = np.array([float(g("x_min")) + i * float(g("step"))
+                            for i in range(int((float(g("x_max")) - float(g("x_min")))
+                                             / float(g("step"))) + 1)])
+        self.ys = np.array([float(g("y_min")) + i * float(g("step"))
+                            for i in range(int((float(g("y_max")) - float(g("y_min")))
+                                             / float(g("step"))) + 1)])
+
+        self.sources = []
+        for item in str(g("sources")).split(";"):
+            if ":" in item:
+                name, xy = item.split(":", 1)
+                sx, sy = (float(v) for v in xy.split(","))
+                self.sources.append((name.strip(), sx, sy))
+
+        self.obstacles = []
+        geo_path = str(g("geometry_json"))
+        if os.path.exists(geo_path):
+            with open(geo_path) as f:
+                geo = json.load(f)
+            for ob in geo.get("obstacles", []):
+                if ob.get("name") == "ground":
+                    continue
+                x0, x1, y0, y1, z0, z1 = ob["bbox"]
+                if (x1 - x0) > 99.0 and (y1 - y0) > 99.0:
+                    continue
+                self.obstacles.append((x0, x1, y0, y1, z1))
+            self.get_logger().info("buildings loaded: %d" % len(self.obstacles))
+        else:
+            self.get_logger().warn("geometry json missing: %s" % geo_path)
+
+        # --- 状态 ---
+        self.pose = None
+        self.trail = []
+        self.grid = None
+        self.names = []
+        self.peaks = []
+        self.z = 0.0
+        self.t0 = time.time()
+        self.gas_hist = deque(maxlen=int(g("history")))   # (t, {name: ppm})
+        self.ste_hist = deque(maxlen=int(g("history")))   # (t, sigma, ess)
+        self.ste = {}                                     # 最新一次 /ste/info
+        self._frame_no = 0
+        self._last_series = 0.0
+
+        self.cli = self.create_client(GasPosition, str(g("odor_service")))
+        self.create_subscription(Odometry, str(g("odom_topic")), self.on_odom, 10)
+        self.create_subscription(Float32MultiArray, str(g("gas_topic")),
+                                 self.on_gas, 10)
+        self.create_subscription(Float32MultiArray, str(g("ste_topic")),
+                                 self.on_ste, 10)
+        self.get_logger().info(
+            "dashboard up: grid %dx%d, z_mode=%s, snapshots -> %s (series=%s)"
+            % (len(self.xs), len(self.ys), self.z_mode, self.snapshot_dir,
+               self.series))
+
+    # ------------------------------------------------------------------
+    def on_odom(self, msg):
+        p = msg.pose.pose.position
+        q = msg.pose.pose.orientation
+        yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y),
+                         1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+        self.pose = (p.x, p.y, p.z, yaw)
+        self.trail.append((p.x, p.y))
+        if len(self.trail) > 4000:
+            self.trail.pop(0)
+
+    def on_gas(self, msg):
+        if not len(msg.data):
+            return
+        labels = [dm.label for dm in msg.layout.dim]
+        vals = {}
+        for i, v in enumerate(msg.data):
+            nm = labels[i] if i < len(labels) else "g%d" % i
+            vals[nm] = float(v)
+        self.gas_hist.append((time.time() - self.t0, vals))
+
+    def on_ste(self, msg):
+        labels = [dm.label for dm in msg.layout.dim]
+        d = {lb: float(v) for lb, v in zip(labels, msg.data)}
+        if not d:
+            return
+        self.ste = d
+        sig = d.get("sigma_m", float("nan"))
+        ess = d.get("ess", 0.0)
+        if sig == sig:                     # NaN 过滤
+            self.ste_hist.append((time.time() - self.t0, sig, ess))
+
+    def slice_z(self):
+        if self.z_mode == "fixed":
+            return self.z_fixed
+        if self.pose is None:
+            return None
+        return min(max(self.pose[2], 0.5), 20.0)
+
+    def sweep(self, z, wait_sec=1.5):
+        if not self.cli.service_is_ready():
+            return
+        req = GasPosition.Request()
+        req.x = [float(x) for x in self.xs for _ in self.ys]
+        req.y = [float(y) for _ in self.xs for y in self.ys]
+        req.z = [z] * len(req.x)
+        fut = self.cli.call_async(req)
+        t0 = time.time()
+        while not fut.done() and time.time() - t0 < wait_sec:
+            rclpy.spin_once(self, timeout_sec=0.05)
+        if not fut.done():
+            self.get_logger().warn("odor_value timeout", throttle_duration_sec=10.0)
+            return
+        resp = fut.result()
+        if resp is None or len(resp.positions) != len(req.x):
+            self.get_logger().warn("odor_value bad response",
+                                   throttle_duration_sec=10.0)
+            return
+        n_x, n_y = len(self.xs), len(self.ys)
+        n_g = max(1, len(resp.gas_type))
+        grid = np.zeros((len(resp.positions), n_g))
+        for i, cell in enumerate(resp.positions):
+            c = list(cell.concentration)[:n_g]
+            grid[i, :len(c)] = c
+        g3 = grid.reshape(n_x, n_y, n_g)
+        self.grid = g3.max(axis=2).T
+        self.names = [self.rename.get(n, n) for n in resp.gas_type]
+        self.peaks = g3.max(axis=(0, 1)).tolist()
+        self.z = z
+
+
+# ----------------------------------------------------------------------
+X_MIN = X_MAX = Y_MIN = Y_MAX = 0.0
+STATE_LOG_MAX = 5000.0
+
+
+def draw_map(ax, fig, node):
+    ax.clear()
+    ax.set_facecolor(PANEL)
+    if node.grid is not None and node.grid.max() > 0.5:
+        from matplotlib.colors import LogNorm
+        masked = np.ma.masked_less(node.grid, 1.0)
+        im = ax.imshow(masked, origin="lower", cmap="inferno",
+                       norm=LogNorm(vmin=1.0, vmax=STATE_LOG_MAX),
+                       extent=[X_MIN, X_MAX, Y_MIN, Y_MAX],
+                       interpolation="nearest", alpha=0.88, zorder=1)
+        if not hasattr(ax, "_cbar"):
+            ax._cbar = fig.colorbar(im, ax=ax, fraction=0.043, pad=0.02)
+            ax._cbar.set_label("ppm (log)", fontsize=8)
+            ax._cbar.ax.tick_params(labelsize=7)
+        else:
+            ax._cbar.update_normal(im)
+
+    for x0, x1, y0, y1, z1 in node.obstacles:
+        above = z1 > node.z
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0,
+                               facecolor="#3c3c46" if above else "#24242c",
+                               edgecolor="#8a8a96" if above else "#4a4a55",
+                               linewidth=0.5, zorder=2))
+
+    for name, sx, sy in node.sources:
+        rgb = SPECIES_RGB.get(name, (1, 1, 0))
+        ax.add_patch(Circle((sx, sy), 1.5, facecolor="none", edgecolor=rgb,
+                            linewidth=1.2, linestyle="--", zorder=4))
+        ax.text(sx, sy + 2.0, name, color=rgb, fontsize=7.5, ha="center",
+                zorder=4)
+
+    ste = node.ste
+    ex, ey = ste.get("est_x", float("nan")), ste.get("est_y", float("nan"))
+    if ex == ex and ey == ey:
+        sig = ste.get("sigma_m", float("nan"))
+        ax.add_patch(Rectangle((ex - 0.9, ey - 0.9), 1.8, 1.8,
+                               facecolor="none", edgecolor="#ff4040",
+                               linewidth=1.4, zorder=7))
+        if sig == sig and sig > 0.0:
+            ax.add_patch(Circle((ex, ey), sig, facecolor="none",
+                                edgecolor="#ff4040", linewidth=0.9,
+                                linestyle=":", alpha=0.9, zorder=7))
+        ax.text(ex, ey - 3.0, T("估计源 %.1f,%.1f", "est %.1f,%.1f") % (ex, ey),
+                color="#ff8080", fontsize=7.5, ha="center", zorder=7)
+
+    if node.trail:
+        ax.plot([p[0] for p in node.trail], [p[1] for p in node.trail],
+                color="#2ff0e0", linewidth=1.0, alpha=0.85, zorder=5)
+    if node.pose:
+        x, y, _z, yaw = node.pose
+        ax.add_patch(FancyArrow(x, y, 3.0 * math.cos(yaw), 3.0 * math.sin(yaw),
+                                width=1.1, head_width=3.2, head_length=2.2,
+                                color="#ff9500", zorder=6))
+        ax.text(x, y - 4.5, "UAV %.1f m" % node.pose[2], color="#ffcf7a",
+                fontsize=7.5, ha="center", zorder=6)
+
+    ax.set_xlim(X_MIN, X_MAX)
+    ax.set_ylim(Y_MIN, Y_MAX)
+    ax.set_aspect("equal")
+    ax.set_title(T("浓度切片 z = %.1f m", "Species slice @ z = %.1f m") % node.z,
+                 fontsize=9.5, color="#e8e8ee", loc="left")
+    ax.tick_params(labelsize=7, colors="#c8c8d0")
+    for sp in ax.spines.values():
+        sp.set_color("#4a4a55")
+
+
+def draw_gas(ax, node):
+    ax.clear()
+    ax.set_facecolor(PANEL)
+    if node.gas_hist:
+        ts = [h[0] for h in node.gas_hist]
+        species = sorted({k for h in node.gas_hist for k in h[1]})
+        for nm in species:
+            ys = [h[1].get(nm, 0.0) for h in node.gas_hist]
+            ax.plot(ts, ys, linewidth=1.1,
+                    color=SPECIES_RGB.get(nm, (0.9, 0.9, 0.4)), label=nm)
+        ax.set_yscale("symlog", linthresh=1.0)
+        top = max(10.0, 1.6 * max((max(h[1].values()) for h in node.gas_hist
+                                   if h[1]), default=0.0))
+        ax.set_ylim(0.0, top)
+        ax.legend(fontsize=7, loc="upper left", ncol=3, framealpha=0.25)
+    ax.set_ylabel("ppm @ UAV", fontsize=8, color="#c8c8d0")
+    ax.set_title(T("机载浓度-时间", "Onboard concentration vs time"),
+                 fontsize=9.5, color="#e8e8ee", loc="left")
+    ax.tick_params(labelsize=7, colors="#c8c8d0")
+    ax.grid(alpha=0.18, linewidth=0.5)
+    for sp in ax.spines.values():
+        sp.set_color("#4a4a55")
+
+
+# 先验 σ：粒子在 x,y 各 [2,98] 上均匀分布 -> cov 对角 96²/12，
+# σ = sqrt(0.5·trace) = 96/sqrt(12) ≈ 27.7 m。低于这条线才算"学到东西"。
+SIG_PRIOR = 96.0 / math.sqrt(12.0)
+
+
+def draw_ste(ax, ax_r, node):
+    ax.clear()
+    ax_r.clear()
+    ax.set_facecolor(PANEL)
+    if node.ste_hist:
+        ts = [h[0] for h in node.ste_hist]
+        sg = [h[1] for h in node.ste_hist]
+        ax.plot(ts, sg, color="#ff6060", linewidth=1.2, label="σ [m]")
+        # 千万别让 matplotlib 自动缩放 y：σ 卡在 29.3→29.6 时，"噪声"会被画成
+        # 悬崖，看上去像收敛。固定 0 起点并画出无信息先验线，一眼看出学没学到。
+        ax.set_ylim(0.0, max(35.0, 1.25 * max(sg)))
+        ax.axhline(SIG_PRIOR, color="#8a8a99", linewidth=0.9, linestyle="--",
+                   alpha=0.8)
+        ax.text(0.012, SIG_PRIOR - 0.8, T("无信息先验 %.1f m", "prior %.1f m = no info")
+                % SIG_PRIOR, color="#a0a0b0", fontsize=7, va="top",
+                transform=ax.get_yaxis_transform())
+        ax.annotate("σ=%.1f m" % sg[-1], xy=(ts[-1], sg[-1]),
+                    xytext=(-4, 6), textcoords="offset points",
+                    color="#ffb0b0", fontsize=8, ha="right")
+        ax.set_ylabel("σ [m]", fontsize=8, color="#ff8080")
+        ax_r.plot(ts, [100.0 * h[2] for h in node.ste_hist],
+                  color="#2ff0e0", linewidth=1.0, alpha=0.8, label="ESS %")
+        ax_r.set_ylabel("ESS %", fontsize=8, color="#2ff0e0")
+        ax_r.set_ylim(0, 105)
+        ax_r.tick_params(labelsize=7, colors="#7fd8d0")
+    ax.set_xlabel("t [s]", fontsize=8, color="#c8c8d0")
+    ax.set_title(T("溯源收敛（粒子滤波）", "STE convergence (particle filter)"),
+                 fontsize=9.5, color="#e8e8ee", loc="left")
+    ax.tick_params(labelsize=7, colors="#c8c8d0")
+    ax.grid(alpha=0.18, linewidth=0.5)
+    for sp in ax.spines.values():
+        sp.set_color("#4a4a55")
+
+
+def build_figure(node):
+    plt.style.use("dark_background")
+    fig = plt.figure(figsize=(13.6, 6.9))
+    fig.canvas.manager.set_window_title("v8 plume dashboard")
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.32, 1.0],
+                          left=0.045, right=0.985, top=0.90, bottom=0.075,
+                          wspace=0.20, hspace=0.34)
+    ax_map = fig.add_subplot(gs[:, 0])
+    ax_gas = fig.add_subplot(gs[0, 1])
+    ax_ste = fig.add_subplot(gs[1, 1])
+    ax_ste_r = ax_ste.twinx()
+    return fig, ax_map, ax_gas, ax_ste, ax_ste_r
+
+
+def headline(node):
+    """结论式标题：一行里给出"哪一层、多浓、源估在哪、有多不确定"。"""
+    parts = ["z=%.1f m" % node.z]
+    live = [(n, p) for n, p in zip(node.names, node.peaks) if p >= 1.0]
+    if live:
+        parts.append(T("峰值 ", "peak ") +
+                     " / ".join("%s %.0f ppm" % (n, p) for n, p in live))
+    ste = node.ste
+    ex, ey = ste.get("est_x", float("nan")), ste.get("est_y", float("nan"))
+    if ex == ex and ey == ey:
+        sig = ste.get("sigma_m", float("nan"))
+        spp = ste.get("species_id", 0.0)
+        nm = ("H2S", "NH3", "SO2")[int(spp)] if 0 <= spp <= 2 else "?"
+        parts.append(T("源估计 (%.1f, %.1f) ±%s m [%s]",
+                       "source (%.1f, %.1f) +-%s m [%s]")
+                     % (ex, ey, "%.1f" % sig if sig == sig else "?", nm))
+        parts.append("ESS %.0f%%" % (100.0 * ste.get("ess", 0.0)))
+    else:
+        parts.append(T("源估计 尚未收敛", "source: not converged yet"))
+    return "   |   ".join(parts)
+
+
+def main():
+    global X_MIN, X_MAX, Y_MIN, Y_MAX, STATE_LOG_MAX
+    rclpy.init()
+    node = DashboardNode()
+
+    g = lambda n: node.get_parameter(n).value  # noqa: E731
+    X_MIN, X_MAX = float(g("x_min")) - 1.0, float(g("x_max")) + 1.0
+    Y_MIN, Y_MAX = float(g("y_min")) - 1.0, float(g("y_max")) + 1.0
+    STATE_LOG_MAX = float(g("log_max"))
+
+    font = setup_font()
+    node.get_logger().info(
+        "font: %s" % (font if font else "no CJK font -> English labels "
+                      "(apt install fonts-noto-cjk to get Chinese)"))
+
+    fig, ax_map, ax_gas, ax_ste, ax_ste_r = build_figure(node)
+    draw_map(ax_map, fig, node)
+    draw_gas(ax_gas, node)
+    draw_ste(ax_ste, ax_ste_r, node)
+
+    def on_timer(*_args):        # TkAgg 定时器不传事件参数
+        try:
+            t_end = time.time() + 0.05
+            while time.time() < t_end:
+                rclpy.spin_once(node, timeout_sec=0.02)
+            z = node.slice_z()
+            if z is not None:
+                node.sweep(z)
+
+            draw_map(ax_map, fig, node)
+            draw_gas(ax_gas, node)
+            draw_ste(ax_ste, ax_ste_r, node)
+            fig.suptitle(headline(node), fontsize=11.5, color="#f0f0f4",
+                         x=0.045, ha="left")
+            fig.patch.set_facecolor(BG)
+
+            snap = os.path.join(node.snapshot_dir, "plume_slice_latest.png")
+            fig.savefig(snap, dpi=105, facecolor=fig.get_facecolor())
+
+            now = time.time()
+            if node.series and now - node._last_series >= node.series_every:
+                node._last_series = now
+                node._frame_no += 1
+                fig.savefig(os.path.join(node.frames_dir,
+                                         "frame_%06d.png" % node._frame_no),
+                            dpi=90, facecolor=fig.get_facecolor())
+        except Exception:
+            import traceback
+            traceback.print_exc()
+
+    timer = fig.canvas.new_timer(interval=int(1000.0 / max(float(g("rate")), 0.1)))
+    timer.add_callback(on_timer)
+    timer.start()
+    plt.show(block=True)
+    rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()

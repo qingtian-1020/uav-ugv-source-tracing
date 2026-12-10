@@ -1,0 +1,204 @@
+<?xml version="1.0" ?>
+<!--
+  由 scripts/make_go2_model.py 自动生成，请勿手改。
+  几何来源：upstream click_navigation / go2_description（Unitree Go2 原厂网格）。
+  关节：站姿烘焙成静态位姿（thigh 0.8 / calf -1.5 rad），整机单刚体；
+       没有步态控制器，运动由 gz-sim-velocity-control-system 直接推整机。
+  base_link（= Go2 trunk）离地 0.331 m，脚球最低点落在 z=0。
+-->
+<sdf version="1.9">
+  <model name="go2">
+    <self_collide>false</self_collide>
+    <static>false</static>
+    <link name="base_link">
+      <inertial>
+        <mass>15.097</mass>
+        <inertia>
+          <ixx>0.10</ixx><iyy>0.32</iyy><izz>0.36</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="trunk_collision">
+        <pose>0.000000 0.000000 0.311310 0 0 0</pose>
+        <geometry><box><size>0.3762 0.2000 0.1400</size></box></geometry>
+      </collision>
+      <collision name="fl_foot_collision">
+        <pose>0.177822 0.142000 0.020000 0 0 0</pose>
+        <geometry><sphere><radius>0.02</radius></sphere></geometry>
+      </collision>
+      <collision name="fr_foot_collision">
+        <pose>0.177822 -0.142000 0.020000 0 0 0</pose>
+        <geometry><sphere><radius>0.02</radius></sphere></geometry>
+      </collision>
+      <collision name="rl_foot_collision">
+        <pose>-0.208978 0.142000 0.020000 0 0 0</pose>
+        <geometry><sphere><radius>0.02</radius></sphere></geometry>
+      </collision>
+      <collision name="rr_foot_collision">
+        <pose>-0.208978 -0.142000 0.020000 0 0 0</pose>
+        <geometry><sphere><radius>0.02</radius></sphere></geometry>
+      </collision>
+      <visual name="vis_trunk_0">
+        <pose>0.000000 0.000000 0.331310 0.000000 -0.000000 0.000000</pose>
+        <geometry>
+          <mesh>
+            <uri>model://go2_unitree/meshes/trunk.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <cast_shadows>true</cast_shadows>
+      </visual>
+      <visual name="vis_fr_hip_1">
+        <pose>0.193400 -0.046500 0.331310 3.141593 -0.000000 0.000000</pose>
+        <geometry>
+          <mesh>
+            <uri>model://go2_unitree/meshes/hip.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <cast_shadows>true</cast_shadows>
+      </visual>
+      <visual name="vis_fr_thigh_2">
+        <pose>0.193400 -0.142000 0.331310 0.000000 0.800000 0.000000</pose>
+        <geometry>
+          <mesh>
+            <uri>model://go2_unitree/meshes/thigh_mirror.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <cast_shadows>true</cast_shadows>
+      </visual>
+      <visual name="vis_fr_calf_3">
+        <pose>0.040603 -0.142000 0.182911 0.000000 -0.700000 0.000000</pose>
+        <geometry>
+          <mesh>
+            <uri>model://go2_unitree/meshes/calf.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <cast_shadows>true</cast_shadows>
+      </visual>
+      <visual name="vis_fl_hip_4">
+        <pose>0.193400 0.046500 0.331310 0.000000 -0.000000 0.000000</pose>
+        <geometry>
+          <mesh>
+            <uri>model://go2_unitree/meshes/hip.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <cast_shadows>true</cast_shadows>
+      </visual>
+      <visual name="vis_fl_thigh_5">
+        <pose>0.193400 0.142000 0.331310 0.000000 0.800000 0.000000</pose>
+        <geometry>
+          <mesh>
+            <uri>model://go2_unitree/meshes/thigh.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <cast_shadows>true</cast_shadows>
+      </visual>
+      <visual name="vis_fl_calf_6">
+        <pose>0.040603 0.142000 0.182911 0.000000 -0.700000 0.000000</pose>
+        <geometry>
+          <mesh>
+            <uri>model://go2_unitree/meshes/calf.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <cast_shadows>true</cast_shadows>
+      </visual>
+      <visual name="vis_rr_hip_7">
+        <pose>-0.193400 -0.046500 0.331310 -0.000000 0.000000 3.141593</pose>
+        <geometry>
+          <mesh>
+            <uri>model://go2_unitree/meshes/hip.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <cast_shadows>true</cast_shadows>
+      </visual>
+      <visual name="vis_rr_thigh_8">
+        <pose>-0.193400 -0.142000 0.331310 0.000000 0.800000 0.000000</pose>
+        <geometry>
+          <mesh>
+            <uri>model://go2_unitree/meshes/thigh_mirror.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <cast_shadows>true</cast_shadows>
+      </visual>
+      <visual name="vis_rr_calf_9">
+        <pose>-0.346197 -0.142000 0.182911 0.000000 -0.700000 0.000000</pose>
+        <geometry>
+          <mesh>
+            <uri>model://go2_unitree/meshes/calf.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <cast_shadows>true</cast_shadows>
+      </visual>
+      <visual name="vis_rl_hip_10">
+        <pose>-0.193400 0.046500 0.331310 3.141593 0.000000 3.141593</pose>
+        <geometry>
+          <mesh>
+            <uri>model://go2_unitree/meshes/hip.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <cast_shadows>true</cast_shadows>
+      </visual>
+      <visual name="vis_rl_thigh_11">
+        <pose>-0.193400 0.142000 0.331310 0.000000 0.800000 0.000000</pose>
+        <geometry>
+          <mesh>
+            <uri>model://go2_unitree/meshes/thigh.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <cast_shadows>true</cast_shadows>
+      </visual>
+      <visual name="vis_rl_calf_12">
+        <pose>-0.346197 0.142000 0.182911 0.000000 -0.700000 0.000000</pose>
+        <geometry>
+          <mesh>
+            <uri>model://go2_unitree/meshes/calf.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+        <cast_shadows>true</cast_shadows>
+      </visual>
+      <sensor name="imu" type="imu">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <topic>/b2/imu</topic>
+        <gz_frame_id>b2/base_link</gz_frame_id>
+      </sensor>
+    </link>
+
+    <plugin filename="gz-sim-velocity-control-system"
+            name="gz::sim::systems::VelocityControl">
+      <topic>/b2/cmd_vel</topic>
+      <initial_linear>0 0 0</initial_linear>
+      <initial_angular>0 0 0</initial_angular>
+    </plugin>
+
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <dimensions>2</dimensions>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <odom_topic>/b2/odom</odom_topic>
+    </plugin>
+
+    <plugin filename="gz-sim-pose-publisher-system"
+            name="gz::sim::systems::PosePublisher">
+      <publish_link_pose>true</publish_link_pose>
+      <publish_visual_pose>false</publish_visual_pose>
+      <publish_nested_model_pose>true</publish_nested_model_pose>
+      <use_pose_vector_msg>false</use_pose_vector_msg>
+      <update_frequency>20</update_frequency>
+    </plugin>
+  </model>
+</sdf>

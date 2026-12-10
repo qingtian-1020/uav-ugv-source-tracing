@@ -1,0 +1,123 @@
+# ros_gz_bridge 配置：3 平台（1 狗 + 2 机）+ 仿真时钟。
+#
+# 话题名来自 models/ 下各模型 SDF 里的插件配置，不是猜的：
+#   /b2/odom      <- b2_simple/model.sdf      OdometryPublisher.odom_topic
+#   /b2/cmd_vel   <- b2_simple/model.sdf      VelocityControl.topic
+#   /uavN/odom    <- uavN/model.sdf           OdometryPublisher.odom_topic
+#   /uavN/cmd_vel <- uavN/model.sdf           MulticopterVelocityControl
+#                                             (robotNamespace + commandSubTopic)
+#   /uavN/enable  <- 同上                     (robotNamespace + enableSubTopic)
+#
+#   /b2/scan        <- models/go2_legged/model.sdf  sensor lidar2d (gpu_lidar, 720 线)
+#   /b2/points      <- models/go2_legged/model.sdf  sensor lidar3d (gpu_lidar, 720x16)
+#   /b2/imu         <- models/go2_legged/model.sdf  sensor imu_sensor
+#   /b2/joint_states<- models/go2_legged/model.sdf  JointStatePublisher
+#
+# 上面这四条默认后端（ros2_control + URDF）两套场景都有，不存在"v8 没有"的情况。
+# 只有 dog_backend:=gz_plugin 回退时才缺：那种模式下狗是 models/go2_legged 的
+# SDF，没有 /b2/odom、/b2/joint_states 插件，对应的桥订阅了也收不到消息，
+# 只在启动日志里多几行 warning，不影响其它话题。留着不删是为了让两套场景
+# 共用一份 bridge.yaml，切换场景不必改配置。
+#
+# 故意不桥接：
+#   /model/<name>/pose 是 gz.msgs.Pose_V，映射成 tf2_msgs/TFMessage，
+#   按 PoseStamped 桥接会得到一个"订阅成功但永远收不到"的桥。
+#   odom 已经带位姿，不需要再桥一次。
+#   /b2/tf（PosePublisher 的 tf_topic）也不桥：TF 的 map->b2/base 由
+#   visual_bridge 独占发布，两处同时发同一对 frame 会让 tf2 报
+#   "TF_REPEATED_DATA" 并把 RViz 里的模型抖成两个位置。
+
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/b2/odom"
+  gz_topic_name: "/b2/odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/b2/cmd_vel"
+  gz_topic_name: "/b2/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+# ---- 感知（仅 go2_legged）----
+# LaserScan：gz.msgs.LaserScan 的 ranges 单位是 m，bridge 直通不改比例。
+- ros_topic_name: "/b2/scan"
+  gz_topic_name: "/b2/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+# PointCloud2：点类型必须是 gz.msgs.PointCloudPacked（不是 PointCloudPacked 之外的
+# 任何变体），桥成 PointCloud2 后 RViz 的 PointCloud2 Display 直接可看。
+#
+# gz_topic_name 必须是 "<sensor topic>/points"，不能直接写 "/b2/points"：
+# gz-sim 的每个 gpu_lidar 会往**两**条话题发东西 ——
+#     <topic>        -> gz.msgs.LaserScan          （多线被压成一条扫描）
+#     <topic>/points -> gz.msgs.PointCloudPacked   （真正的点云）
+# 所以 /b2/points 上是 LaserScan，/b2/points/points 上才是点云。
+# 早先两边都写 "/b2/points" 时类型对不上，bridge 静态 advertise 了 /b2/points
+# 但永远收不到消息：`ros2 topic info` 显示 Publisher count: 1，echo 却一直没有帧，
+# 极容易被误判成"渲染不出点云"。v8/v4 共用这份配置，两边都受此影响。
+# 实测 /b2/points/points: width=720 height=16 point_step=32。
+- ros_topic_name: "/b2/points"
+  gz_topic_name: "/b2/points/points"
+  ros_type_name: "sensor_msgs/msg/PointCloud2"
+  gz_type_name: "gz.msgs.PointCloudPacked"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/b2/imu"
+  gz_topic_name: "/b2/imu"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS
+
+# JointState：gz 侧是 gz.msgs.Model，bridge 会填 name/position/velocity。
+# 有了它 visual_bridge 就不必再发假站姿（--use-gz-joints），
+# RViz 里的腿才真的跟着 trot 步态动。
+- ros_topic_name: "/b2/joint_states"
+  gz_topic_name: "/b2/joint_states"
+  ros_type_name: "sensor_msgs/msg/JointState"
+  gz_type_name: "gz.msgs.Model"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/uav1/odom"
+  gz_topic_name: "/uav1/odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/uav1/cmd_vel"
+  gz_topic_name: "/uav1/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/uav1/enable"
+  gz_topic_name: "/uav1/enable"
+  ros_type_name: "std_msgs/msg/Bool"
+  gz_type_name: "gz.msgs.Boolean"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/uav2/odom"
+  gz_topic_name: "/uav2/odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/uav2/cmd_vel"
+  gz_topic_name: "/uav2/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/uav2/enable"
+  gz_topic_name: "/uav2/enable"
+  ros_type_name: "std_msgs/msg/Bool"
+  gz_type_name: "gz.msgs.Boolean"
+  direction: ROS_TO_GZ

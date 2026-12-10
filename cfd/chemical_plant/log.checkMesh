@@ -1,0 +1,141 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 12-86e126a7bc4d
+Exec   : checkMesh -allTopology -allGeometry
+Date   : Oct 20 2026
+Time   : 16:05:56
+Host   : "LAPTOP-4FPQSST2"
+PID    : 51117
+I/O    : uncollated
+Case   : /home/cdb/uav_dog_plume/cfd/chemical_plant
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create polyMesh for time = 0
+
+Enabling all (cell, face, edge, point) topology checks.
+
+Enabling all geometry checks.
+
+Time = 0s
+
+Mesh stats
+    points:           3849225
+    faces:            10659722
+    internal faces:   10197914
+    cells:            3407627
+    faces per cell:   6.12087
+    boundary patches: 16
+    point zones:      0
+    face zones:       0
+    cell zones:       0
+
+Overall number of cells of each type:
+    hexahedra:     3248199
+    prisms:        3558
+    wedges:        0
+    pyramids:      0
+    tet wedges:    61
+    tetrahedra:    0
+    polyhedra:     155809
+    Breakdown of polyhedra by number of faces:
+        faces   number of cells
+            4   578
+            5   484
+            6   24531
+            7   10414
+            8   948
+            9   103914
+           10   72
+           11   32
+           12   13695
+           15   1056
+           18   85
+
+Checking topology...
+    Boundary definition OK.
+    Cell to face addressing OK.
+    Point usage OK.
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Topological cell zip-up check OK.
+    Face-face connectivity OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+                   Patch    Faces   Points                  Surface topology
+                   inlet     7000     7191  ok (non-closed singly connected)
+                  outlet     7000     7191  ok (non-closed singly connected)
+                   sides    20000    20502  ok (non-closed singly connected)
+                  ground    84261    92877  ok (non-closed singly connected)
+                     top    28000    28341  ok (non-closed singly connected)
+              outer_wall    35404    36767  ok (non-closed singly connected)
+         main_road_walls    11296    11926  ok (non-closed singly connected)
+              building_A   112964   113891  ok (non-closed singly connected)
+              building_B   128316   129374  ok (non-closed singly connected)
+           reactor_tower     3996     4217  ok (non-closed singly connected)
+          storage_tank_1     1956     2161  ok (non-closed singly connected)
+          storage_tank_2     1624     1797  ok (non-closed singly connected)
+          storage_tank_3     1112     1257  ok (non-closed singly connected)
+               pipe_rack     9944     9974  ok (non-closed singly connected)
+             hazard_area     4788     4925  ok (non-closed singly connected)
+                   ruins     4147     4349  ok (non-closed singly connected)
+
+Checking geometry...
+    Overall domain bounding box (-80 -70 0) (120 70 50)
+    Patch bounding boxes
+                       inlet (-80 -70 0) (-80 70 50)
+                      outlet (120 -70 0) (120 70 50)
+                       sides (-80 -70 0) (120 70 50)
+                      ground (-80 -70 0) (120 70 0)
+                         top (-80 -70 50) (120 70 50)
+                  outer_wall (-48.25 -38.25 0) (48.25 38.25 3)
+             main_road_walls (-39.0009 -10.625 0) (39.0009 -1.37467 2.00091)
+                  building_A (-39.175 6.82448 0) (-16.825 25.175 7.5)
+                  building_B (9.825 7.82448 0) (34.175 32.175 7.5)
+               reactor_tower (5.99999 -24 0) (10 -20 16)
+              storage_tank_1 (20 -25 0) (24 -21 5.00162)
+              storage_tank_2 (30.2999 -24.7001 0) (33.7001 -21.2999 4.20029)
+              storage_tank_3 (40.6 -24.4 0) (43.4 -21.6 3.40017)
+                   pipe_rack (13.824 0.824007 0) (24.1751 7.17598 7)
+                 hazard_area (-32 -25 0) (-24 -19 3.45514)
+                       ruins (-41.2234 -33.5728 0) (-28.4997 -26.2738 3.00014)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Max cell openness = 4.70497e-16 OK.
+    Max aspect ratio = 22.7706 OK.
+    Minimum face area = 1.81854e-05. Maximum face area = 1.04365.  Face area magnitudes OK.
+    Min volume = 1.42016e-05. Max volume = 1.04035.  Total volume = 1.39853e+06.  Cell volumes OK.
+    Mesh non-orthogonality Max: 61.7966 average: 6.30392
+    Non-orthogonality check OK.
+    Face pyramids OK.
+ ***Max skewness = 4.54278, 8 highly skew faces detected which may impair the quality of the results
+    Coupled point location match (average 0) OK.
+ ***Error in face tets: 12 faces with low quality or negative volume decomposition tets.
+    Min/max edge length = 0.00050084 1.0505 OK.
+   *There are 2444 faces with concave angles between consecutive edges. Max concave angle = 66.5908 degrees.
+    Face flatness (1 = flat, 0 = butterfly) : min = 0.459446  average = 0.999987
+   *There are 24 faces with ratio between projected and actual area < 0.8
+    Minimum ratio (minimum flatness, maximum warpage) = 0.459446
+    Cell determinant (wellposedness) : minimum: 0.00123824 average: 8.86585
+    Cell determinant check OK.
+ ***Concave cells (using face planes) found, number of cells: 116522
+    Face interpolation weight : minimum: 0.0260727 average: 0.47893
+ ***Faces with small interpolation weight (< 0.05) found, number of faces: 236
+    Face volume ratio : minimum: 0.014494 average: 0.914161
+    Face volume ratio check OK.
+
+Failed 4 mesh checks.
+
+End
+

@@ -1,0 +1,86 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+
+convertToMeters 1;
+
+vertices
+(
+    (-80 -70   0)   // 0: 底面入口侧左角
+    (120 -70   0)   // 1: 底面出口侧左角
+    (120  70   0)   // 2: 底面出口侧右角
+    (-80  70   0)   // 3: 底面入口侧右角
+
+    (-80 -70  50)   // 4: 顶面入口侧左角
+    (120 -70  50)   // 5: 顶面出口侧左角
+    (120  70  50)   // 6: 顶面出口侧右角
+    (-80  70  50)   // 7: 顶面入口侧右角
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7)
+    (200 140 50)
+    simpleGrading (1 1 1)
+);
+
+edges
+(
+);
+
+boundary
+(
+    inlet
+    {
+        type patch;
+        faces
+        (
+            (0 4 7 3)
+        );
+    }
+
+    outlet
+    {
+        type patch;
+        faces
+        (
+            (1 2 6 5)
+        );
+    }
+
+    sides
+    {
+        type patch;
+        faces
+        (
+            (0 1 5 4)
+            (3 7 6 2)
+        );
+    }
+
+    ground
+    {
+        type wall;
+        faces
+        (
+            (0 3 2 1)
+        );
+    }
+
+    top
+    {
+        type symmetryPlane;
+        faces
+        (
+            (4 5 6 7)
+        );
+    }
+);
+
+mergePatchPairs
+(
+);

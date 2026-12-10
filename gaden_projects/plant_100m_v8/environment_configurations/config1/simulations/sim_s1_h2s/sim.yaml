@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------------------
+# S1 indoor heavy gas H2S
+# ---------------------------------------------------------------------------
+source:
+  sourceType: point
+  # Release point, metres, GADEN frame (identical to the Gazebo world frame).
+  position: [24, 25, 0.9]
+  # propanol (H2S proxy, SG 1.23 vs 1.18)
+  # The enum only sets the specific gravity used by the buoyancy term.
+  gasType: 3
+
+deltaTime: 0.1
+windIterationDeltaTime: 1
+temperature: 298
+pressure: 1
+
+# Filament emission.  numFilaments_sec scales the mass release rate.
+filamentPPMcenter: 100
+# CENTIMETRES.  0.3 m requested -> 30 cm.
+filamentInitialSigma: 30
+# d(sigma^2)/dt in cm^2/s.  Requested growth 0.3 m/s^2 is read as
+# d(sigma)/dt = 0.3 m/s at sigma0, i.e. gamma = 2*sigma0*(dsigma/dt)
+# = 0.18 m^2/s = 1800 cm^2/s.
+filamentGrowthGamma: 1800
+# Upper bound on sigma [cm]; see make_gaden_project_v8.py.
+filamentMaxSigma: 400
+filamentNoise_std: 0.02
+numFilaments_sec: 130
+
+expectedNumIterations: 1800
+saveResults: true
+saveDeltaTime: 2.0
+preCalculateConcentrations: true
+
+# One steady wind map only, so the loop is pinned to index 0.
+windLooping:
+  loop: true
+  from: 0
+  to: 0

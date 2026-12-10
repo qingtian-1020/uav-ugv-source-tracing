@@ -1,0 +1,47 @@
+{
+  "version": "map_acceptance_v1",
+  "scene": "v4",
+  "map_id": "v4_imported_binary_70042553f006",
+  "checked_at": "2026-12-08T18:57:42",
+  "thresholds": {
+    "plan_success_min": 0.95,
+    "plan_p90_max_s": 2.0,
+    "unknown_in_fence_max": 0.15,
+    "reachable_free_min": 0.9,
+    "note": "upstream static11 由 OctoMap 0.15m 降采样，未扫到的墙角/罐间本来就是 unknown"
+  },
+  "thresholds_overridden": [
+    "note",
+    "unknown_in_fence_max"
+  ],
+  "checks": {
+    "contract_ok": true,
+    "contract_issues": [],
+    "guard_shape_ok": true,
+    "guard_only_on_free": true,
+    "guard_cells": 3547,
+    "guard_share_of_free_pct": 4.87,
+    "unknown_in_fence_pct": 11.71,
+    "coverage_ok": true,
+    "free_in_fence_pct": 81.85,
+    "spawn_ok": true,
+    "plan_targets": 30,
+    "plan_success_pct": 96.7,
+    "plan_p90_s": 0.421,
+    "plan_max_s": 1.419,
+    "plan_failures_sample": [
+      {
+        "target": [
+          -35.05,
+          9.65,
+          0.45
+        ],
+        "reason": "no path"
+      }
+    ],
+    "plan_ok": true,
+    "reachable_free_pct": 98.26,
+    "reachable_ok": true
+  },
+  "pass": true
+}

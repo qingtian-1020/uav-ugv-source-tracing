@@ -1,0 +1,70 @@
+{
+  "map_id": "v4_imported_binary_70042553f006",
+  "version": "v4_static_70042553f006",
+  "map_source": "imported_binary",
+  "scene": "v4",
+  "generator": "click_nav_v8/mapctl.py adopt",
+  "created": "2026-12-06T12:32:43",
+  "cell_m": 0.3,
+  "origin": [
+    -52.0,
+    -40.0,
+    0.0
+  ],
+  "shape": [
+    346,
+    266,
+    36
+  ],
+  "frame": "map",
+  "world": "chemical_plant_v4",
+  "fence": [
+    -50.0,
+    50.0,
+    -40.0,
+    40.0
+  ],
+  "spawn": [
+    -4.0,
+    -6.0,
+    0.45
+  ],
+  "ground_band_m": [
+    0.15,
+    0.9
+  ],
+  "n_prims": 52,
+  "known_grid": {
+    "file": "maps/candidates/v4/v4_imported_binary_70042553f006/known.bin",
+    "sha256": "70042553f00624008d42dc52a0f2f6a61c893f5c09607fcff22289d32f9f5310",
+    "bytes": 3313296
+  },
+  "ground_grid": {
+    "file": "maps/candidates/v4/v4_imported_binary_70042553f006/ground.bin",
+    "sha256": "10e47f8d247e9095e4d6a585ddd6c87951a037a375e317efa871e6998e4916be",
+    "bytes": 92036
+  },
+  "safety_guard": {
+    "file": "maps/candidates/v4/v4_imported_binary_70042553f006/safety_guard.npz",
+    "sha256": "c3f7846a954454907ffb2b9384b233aa270c7c2fcef14a00e8d41d34c4a85f39",
+    "depth": 3,
+    "dog_radius_m": 0.35,
+    "uav_radius_m": 0.65
+  },
+  "source_geometry": "worlds/v4_geometry.json",
+  "source_sha256": "bb7f7b717ee3d7ff16cb52ad4324fcfe9fc0305b45c3e6b802d2d970137bffa1",
+  "prims_digest": "386317f8f0bf3697fd9ed2b71c4e6d312ce88c4fbe78a22f27b8b3473cc947ba",
+  "world_file": {
+    "file": "worlds/chemical_plant_v4_gz.world",
+    "sha256": "19565bb91128d6f7055a85f9cda50daffdea464bbf0595bfdab62136b667bd11"
+  },
+  "imported_from": "hxsdds/click_navigation config/static_navigation_map.json (static11, binary copied verbatim)",
+  "upstream_octomap": {
+    "file": "maps/chemical_plant_v4_static11.bt",
+    "sha256": "dfa9be84ace79cbbcf7a8920dfaaccab32c888696cd067e828485f5fac7d0190"
+  },
+  "acceptance_policy": {
+    "unknown_in_fence_max": 0.15,
+    "note": "upstream static11 由 OctoMap 0.15m 降采样，未扫到的墙角/罐间本来就是 unknown"
+  }
+}

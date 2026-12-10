@@ -1,0 +1,2895 @@
+<?xml version="1.0" ?>
+<!--
+================================================================================
+ chemical_plant_v8.world      Gazebo Classic 9 / 11  (SDF 1.6)
+ ==========================================================================
+ 化工厂污染气体扩散仿真场景 · 依据《厂区布置图 v5（顺时针旋转 90°）》1:1 建模
+ 场地 100 m x 100 m | 比例 1 m = 1 m | 地面 z = 0 | 主导风向 西南风 SW
+ ==========================================================================
+ 坐标约定        x 正东 (E) / y 正北 (N) / z 向上
+                 SW 风 = 吹向 NE，速度矢量 v = (+2.83, +2.83, 0) m/s (4 m/s)
+ ==========================================================================
+ 实体清单
+   厂区围墙        500 mm x 2.2 m，南侧 6 m 大门
+   联合生产车间    40 x 34 x 7 m    外墙 500 / 内墙 300    屋顶 透明 + 0.3 m 挑檐
+     房间3(SW) 房间1(NW) 房间4(SE) 房间2(NE) + 北侧通长缓冲厅 40x13.8 m（集气->北门）
+   中试车间 建筑C  24 x 18 x 6 m    外墙 500 / 内墙 300    屋顶 透明 + 0.3 m 挑檐
+     主实验厅 / 配气间 / 仪控间 + 2 m 走廊 + 实验间 A/B/C(各约 8x8，一室一门)
+   公用工程站      10 x 6 x 5 m     外墙 500               屋顶 透明
+   集装箱 x8       6 x 6 x 2.6 m，2 排 x 4 列，首尾相接成连续排，蓝/红交替
+   储罐 T1~T5      立式 phi4.8 x 3.0 m，罐心距 1.9D = 9.12 m，防火堤 250x1.2 + 南侧堤门 3 m
+   泄漏源标记 S1 / S2 / S3
+ ==========================================================================
+ OpenFOAM / snappyHexMesh 使用提示
+   · 导出 STL：gz model 静态几何，或用 `gz sdf -p` + 脚本按 <model name> 拆分；
+     本文件所有碰撞体已按语义命名（prod_* / pilot_* / tank_* / dike_* / container_* / util_*）
+   * 路面、地坪涂装、起降点标记、源标记只含 visual，无 collision，
+     默认不会被导出为几何，贴体网格只贴合真实障碍物
+   * 城墙/屋顶为真厚度实体（外墙 0.5 m、内墙 0.3 m、屋顶 0.2 m），
+     无零厚度面，snappy 不会出现穿孔
+   * 计算域建议：入口距最近建筑 5H、出口 10~15H、侧向 5H、顶 5H
+     （H 取最高建筑 10 m -> 建议 60 / 130 / 60 / 60 m，最小网格 0.30 m）
+   * 全部实体轴对齐，仅储罐为圆柱，可整体用 blockMesh + 3 级加密
+================================================================================
+-->
+<sdf version="1.9">
+  <world name="chemical_plant">
+
+    <!-- ===================== 环境 / 光照 ===================== -->
+    <scene>
+      <ambient>0.45 0.45 0.45 1</ambient>
+      <background>0.72 0.82 0.92 1</background>
+      <sky>
+        <clouds>
+          <speed>8</speed>
+        </clouds>
+      </sky>
+      <shadows>true</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 60 0 0 0</pose>
+      <diffuse>0.85 0.85 0.80 1</diffuse>
+      <specular>0.25 0.25 0.25 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.4 0.3 -0.85</direction>
+    </light>
+
+    <!-- 主导风向 西南风 SW：由西南吹向东北 -->
+    <wind>
+      <linear_velocity>2.83 2.83 0</linear_velocity>
+    </wind>
+
+    <physics name="4ms" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>0</real_time_update_rate>
+    </physics>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>34.1510</latitude_deg>
+      <longitude_deg>109.3230</longitude_deg>
+      <elevation>520</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-air-pressure-system" name="gz::sim::systems::AirPressure"/>
+    <plugin filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer"/>
+    <plugin filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <gravity>0 0 -9.8</gravity>
+    <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+
+    <!-- ===================== 视角（俯视，可看到透明屋顶内部） ===================== -->
+        <gui fullscreen="0">
+      <plugin filename="CameraTracking" name="CameraTracking">
+        <follow_target>sjtu_quad_px4</follow_target>
+        <follow_offset>-4.5 0.0 2.0</follow_offset>
+        <follow_pgain>3.0</follow_pgain>
+      </plugin>
+      <plugin filename="CameraTrackingConfig" name="Camera Tracking Config"/>
+      <camera name="top_view">
+        <pose>50 50 165 0 1.5708 0</pose>
+        <view_controller>orbit</view_controller>
+        <projection_type>perspective</projection_type>
+      </camera>
+    </gui>
+
+    <!-- 场地地坪 120x120 -->
+    <model name="ground">
+      <static>true</static>
+      <pose>50 50 -0.2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>140 140 0.4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>140 140 0.4</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.220 0.220 0.220 1</ambient>
+              <diffuse>0.280 0.280 0.280 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 厂区围墙：南（含 6 m 大门） -->
+    <model name="fence_south_1">
+      <static>true</static>
+      <pose>19.7 0.25 1.1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>39.4 0.5 2.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>39.4 0.5 2.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="fence_south_2">
+      <static>true</static>
+      <pose>73.3 0.25 1.1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>53.4 0.5 2.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>53.4 0.5 2.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 厂区围墙：北 -->
+    <model name="fence_north">
+      <static>true</static>
+      <pose>50 99.75 1.1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>100 0.5 2.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>100 0.5 2.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 厂区围墙：西 -->
+    <model name="fence_west">
+      <static>true</static>
+      <pose>0.25 50 1.1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 99 2.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 99 2.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 厂区围墙：东 -->
+    <model name="fence_east">
+      <static>true</static>
+      <pose>99.75 50 1.1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 99 2.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 99 2.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 大门门柱 -->
+    <model name="gate_post_w">
+      <static>true</static>
+      <pose>39.7 0.3 1.3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.6 0.6 2.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.6 0.6 2.6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 大门门柱 -->
+    <model name="gate_post_e">
+      <static>true</static>
+      <pose>46.3 0.3 1.3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.6 0.6 2.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.6 0.6 2.6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 大门门楣 -->
+    <model name="gate_beam">
+      <static>true</static>
+      <pose>43 0.3 2.8 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>7.2 0.6 0.4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>7.2 0.6 0.4</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 厂区主干道 6 m（东西向） -->
+    <model name="road_main_ew">
+      <static>true</static>
+      <pose>50 57 0.03 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>99 6 0.06</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.220 0.220 0.220 1</ambient>
+              <diffuse>0.280 0.280 0.280 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 出入口引道 6 m（南北向） -->
+    <model name="road_access_ns">
+      <static>true</static>
+      <pose>43 27.25 0.03 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>6 53.5 0.06</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.220 0.220 0.220 1</ambient>
+              <diffuse>0.280 0.280 0.280 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 支路 4 m（南北向，集装箱带东侧） -->
+    <model name="road_branch_ns">
+      <static>true</static>
+      <pose>53 78.75 0.03 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>4 37.5 0.06</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.220 0.220 0.220 1</ambient>
+              <diffuse>0.280 0.280 0.280 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 联合生产车间 40x34x7（C+D+E+F）外墙 500 / 内墙 300，门洞净高 3.0 m -->
+    <model name="prod_wall_S_1">
+      <static>true</static>
+      <pose>25 18.25 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>30 0.5 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>30 0.5 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_wall_S_2">
+      <static>true</static>
+      <pose>46.5 18.25 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>7 0.5 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>7 0.5 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_wall_S_lintel1">
+      <static>true</static>
+      <pose>41.5 18.25 5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>3 0.5 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>3 0.5 4</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 北门（缓冲厅集气出口，5 m 宽） -->
+    <model name="prod_wall_N_1">
+      <static>true</static>
+      <pose>14 51.75 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>8 0.5 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>8 0.5 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_wall_N_2">
+      <static>true</static>
+      <pose>36.5 51.75 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>27 0.5 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>27 0.5 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_wall_N_lintel1">
+      <static>true</static>
+      <pose>20.5 51.75 5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>5 0.5 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>5 0.5 4</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_wall_W_1">
+      <static>true</static>
+      <pose>10.25 19.75 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 2.5 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 2.5 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_wall_W_2">
+      <static>true</static>
+      <pose>10.25 37.75 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 27.5 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 27.5 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_wall_W_lintel1">
+      <static>true</static>
+      <pose>10.25 22.5 5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 3 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 3 4</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 缓冲厅东侧大门 5 m 宽 -->
+    <model name="prod_wall_E_1">
+      <static>true</static>
+      <pose>49.75 31.25 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 25.5 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 25.5 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_wall_E_2">
+      <static>true</static>
+      <pose>49.75 50.25 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 2.5 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 2.5 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_wall_E_lintel1">
+      <static>true</static>
+      <pose>49.75 46.5 5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 5 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 5 4</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 分隔墙 A 西段 -->
+    <model name="prod_div_A_w_1">
+      <static>true</static>
+      <pose>12.25 27.7 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>3.5 0.3 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>3.5 0.3 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_div_A_w_2">
+      <static>true</static>
+      <pose>23.775 27.7 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>11.55 0.3 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>11.55 0.3 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_div_A_w_lintel1">
+      <static>true</static>
+      <pose>16 27.7 5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>4 0.3 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>4 0.3 4</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 分隔墙 A 东段 -->
+    <model name="prod_div_A_e_1">
+      <static>true</static>
+      <pose>31.925 27.7 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>4.15 0.3 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>4.15 0.3 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_div_A_e_2">
+      <static>true</static>
+      <pose>43.75 27.7 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>11.5 0.3 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>11.5 0.3 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_div_A_e_lintel1">
+      <static>true</static>
+      <pose>36 27.7 5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>4 0.3 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>4 0.3 4</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 分隔墙 B -->
+    <model name="prod_div_B_1">
+      <static>true</static>
+      <pose>17.25 37.7 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>13.5 0.3 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>13.5 0.3 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_div_B_2">
+      <static>true</static>
+      <pose>36 37.7 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>16 0.3 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>16 0.3 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_div_B_3">
+      <static>true</static>
+      <pose>48.75 37.7 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1.5 0.3 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.5 0.3 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_div_B_lintel1">
+      <static>true</static>
+      <pose>26 37.7 5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>4 0.3 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>4 0.3 4</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_div_B_lintel2">
+      <static>true</static>
+      <pose>46 37.7 5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>4 0.3 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>4 0.3 4</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 分隔墙 C 南段 -->
+    <model name="prod_div_C_s">
+      <static>true</static>
+      <pose>29.7 23.025 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.3 9.05 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.3 9.05 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 分隔墙 C 北段（房间1-房间2 门洞） -->
+    <model name="prod_div_C_n_1">
+      <static>true</static>
+      <pose>29.7 29.925 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.3 4.15 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.3 4.15 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_div_C_n_2">
+      <static>true</static>
+      <pose>29.7 36.275 3.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.3 2.55 7</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.3 2.55 7</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="prod_div_C_n_lintel1">
+      <static>true</static>
+      <pose>29.7 33.5 5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.3 3 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.3 3 4</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 透明屋顶（内置 Gazebo/Glass + transparency），四周挑檐 0.3 m 压住墙顶 -->
+    <model name="prod_roof">
+      <static>true</static>
+      <pose>30 35 7.1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>40.6 34.6 0.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>40.6 34.6 0.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.550 0.620 0.700 1</ambient>
+              <diffuse>0.680 0.780 0.880 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+            <transparency>0.55</transparency>
+          <transparency>0.62</transparency>
+        </visual>
+      </link>
+    </model>
+    <!-- 中试车间 建筑C 24x18x6，外墙 500 / 内墙 300 -->
+    <model name="pilot_wall_S">
+      <static>true</static>
+      <pose>70 30.25 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>24 0.5 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>24 0.5 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_wall_N">
+      <static>true</static>
+      <pose>70 47.75 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>24 0.5 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>24 0.5 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_wall_W">
+      <static>true</static>
+      <pose>58.25 39 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 17 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 17 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_wall_E_1">
+      <static>true</static>
+      <pose>81.75 34.25 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 7.5 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 7.5 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_wall_E_2">
+      <static>true</static>
+      <pose>81.75 43.75 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 7.5 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 7.5 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_wall_E_lintel1">
+      <static>true</static>
+      <pose>81.75 39 4.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 2 3</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 2 3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 走廊南墙（主实验厅 / 配气间） -->
+    <model name="pilot_corridor_S_1">
+      <static>true</static>
+      <pose>60.25 38 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>3.5 0.3 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>3.5 0.3 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_corridor_S_2">
+      <static>true</static>
+      <pose>69.25 38 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>9.5 0.3 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>9.5 0.3 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_corridor_S_3">
+      <static>true</static>
+      <pose>78.75 38 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>5.5 0.3 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>5.5 0.3 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_corridor_S_lintel1">
+      <static>true</static>
+      <pose>63.25 38 4.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>2.5 0.3 3</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>2.5 0.3 3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_corridor_S_lintel2">
+      <static>true</static>
+      <pose>75 38 4.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>2 0.3 3</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>2 0.3 3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 走廊北墙（实验间 A/B/C 各一门） -->
+    <model name="pilot_corridor_N_1">
+      <static>true</static>
+      <pose>59.75 40 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>2.5 0.3 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>2.5 0.3 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_corridor_N_2">
+      <static>true</static>
+      <pose>65.75 40 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>4.5 0.3 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>4.5 0.3 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_corridor_N_3">
+      <static>true</static>
+      <pose>73.25 40 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>5.5 0.3 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>5.5 0.3 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_corridor_N_4">
+      <static>true</static>
+      <pose>80 40 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>3 0.3 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>3 0.3 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_corridor_N_lintel1">
+      <static>true</static>
+      <pose>62.25 40 4.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>2.5 0.3 3</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>2.5 0.3 3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_corridor_N_lintel2">
+      <static>true</static>
+      <pose>69.25 40 4.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>2.5 0.3 3</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>2.5 0.3 3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_corridor_N_lintel3">
+      <static>true</static>
+      <pose>77.25 40 4.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>2.5 0.3 3</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>2.5 0.3 3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 实验间 A / B 隔墙 -->
+    <model name="pilot_lab_AB">
+      <static>true</static>
+      <pose>66 43.825 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.3 7.35 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.3 7.35 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 实验间 B / C 隔墙 -->
+    <model name="pilot_lab_BC">
+      <static>true</static>
+      <pose>73.5 43.825 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.3 7.35 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.3 7.35 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 主实验厅 / 配气间隔墙 -->
+    <model name="pilot_main_E_1">
+      <static>true</static>
+      <pose>70 32.5 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.3 4 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.3 4 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_main_E_2">
+      <static>true</static>
+      <pose>70 37.175 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.3 1.35 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.3 1.35 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_main_E_lintel1">
+      <static>true</static>
+      <pose>70 35.5 4.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.3 2 3</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.3 2 3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 配气间 / 仪控间隔墙 -->
+    <model name="pilot_gas_S_1">
+      <static>true</static>
+      <pose>72.075 34 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>3.85 0.3 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>3.85 0.3 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_gas_S_2">
+      <static>true</static>
+      <pose>78.75 34 3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>5.5 0.3 6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>5.5 0.3 6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pilot_gas_S_lintel1">
+      <static>true</static>
+      <pose>75 34 4.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>2 0.3 3</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>2 0.3 3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 透明屋顶（Gazebo/Glass + transparency），四周挑檐 0.3 m 压住墙顶 -->
+    <model name="pilot_roof">
+      <static>true</static>
+      <pose>70 39 6.1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>24.6 18.6 0.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>24.6 18.6 0.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.550 0.620 0.700 1</ambient>
+              <diffuse>0.680 0.780 0.880 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+            <transparency>0.55</transparency>
+          <transparency>0.62</transparency>
+        </visual>
+      </link>
+    </model>
+    <!-- 公用工程站 10x6x5，外墙 500 -->
+    <model name="util_wall_S_1">
+      <static>true</static>
+      <pose>79.5 84.25 2.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>3 0.5 5</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>3 0.5 5</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="util_wall_S_2">
+      <static>true</static>
+      <pose>85.75 84.25 2.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>4.5 0.5 5</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>4.5 0.5 5</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="util_wall_S_lintel1">
+      <static>true</static>
+      <pose>82.25 84.25 4 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>2.5 0.5 2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>2.5 0.5 2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="util_wall_N">
+      <static>true</static>
+      <pose>83 89.75 2.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>10 0.5 5</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>10 0.5 5</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="util_wall_W">
+      <static>true</static>
+      <pose>78.25 87 2.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 5 5</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 5 5</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="util_wall_E">
+      <static>true</static>
+      <pose>87.75 87 2.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.5 5 5</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.5 5 5</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 透明屋顶 -->
+    <model name="util_roof">
+      <static>true</static>
+      <pose>83 87 5.1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>10 6 0.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>10 6 0.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.550 0.620 0.700 1</ambient>
+              <diffuse>0.680 0.780 0.880 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+            <transparency>0.55</transparency>
+          <transparency>0.62</transparency>
+        </visual>
+      </link>
+    </model>
+    <!-- 集装箱 #1（蓝） -->
+    <model name="container_1">
+      <static>true</static>
+      <pose>25 64 1.3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.100 0.200 0.550 1</ambient>
+              <diffuse>0.150 0.300 0.700 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="container_1_door">
+      <static>true</static>
+      <pose>21.975 64 1.3 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.05 4.8 2.3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.220 0.220 0.220 1</ambient>
+              <diffuse>0.280 0.280 0.280 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 集装箱 #2（红） -->
+    <model name="container_2">
+      <static>true</static>
+      <pose>31 64 1.3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.550 0.100 0.080 1</ambient>
+              <diffuse>0.700 0.150 0.100 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="container_2_door">
+      <static>true</static>
+      <pose>27.975 64 1.3 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.05 4.8 2.3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.220 0.220 0.220 1</ambient>
+              <diffuse>0.280 0.280 0.280 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 集装箱 #3（蓝） -->
+    <model name="container_3">
+      <static>true</static>
+      <pose>37 64 1.3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.100 0.200 0.550 1</ambient>
+              <diffuse>0.150 0.300 0.700 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="container_3_door">
+      <static>true</static>
+      <pose>33.975 64 1.3 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.05 4.8 2.3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.220 0.220 0.220 1</ambient>
+              <diffuse>0.280 0.280 0.280 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 集装箱 #4（红） -->
+    <model name="container_4">
+      <static>true</static>
+      <pose>43 64 1.3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.550 0.100 0.080 1</ambient>
+              <diffuse>0.700 0.150 0.100 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="container_4_door">
+      <static>true</static>
+      <pose>39.975 64 1.3 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.05 4.8 2.3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.220 0.220 0.220 1</ambient>
+              <diffuse>0.280 0.280 0.280 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 集装箱 #5（蓝） -->
+    <model name="container_5">
+      <static>true</static>
+      <pose>25 76 1.3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.100 0.200 0.550 1</ambient>
+              <diffuse>0.150 0.300 0.700 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="container_5_door">
+      <static>true</static>
+      <pose>21.975 76 1.3 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.05 4.8 2.3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.220 0.220 0.220 1</ambient>
+              <diffuse>0.280 0.280 0.280 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 集装箱 #6（红） -->
+    <model name="container_6">
+      <static>true</static>
+      <pose>31 76 1.3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.550 0.100 0.080 1</ambient>
+              <diffuse>0.700 0.150 0.100 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="container_6_door">
+      <static>true</static>
+      <pose>27.975 76 1.3 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.05 4.8 2.3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.220 0.220 0.220 1</ambient>
+              <diffuse>0.280 0.280 0.280 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 集装箱 #7（蓝） -->
+    <model name="container_7">
+      <static>true</static>
+      <pose>37 76 1.3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.100 0.200 0.550 1</ambient>
+              <diffuse>0.150 0.300 0.700 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="container_7_door">
+      <static>true</static>
+      <pose>33.975 76 1.3 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.05 4.8 2.3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.220 0.220 0.220 1</ambient>
+              <diffuse>0.280 0.280 0.280 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 集装箱 #8（红） -->
+    <model name="container_8">
+      <static>true</static>
+      <pose>43 76 1.3 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>6 6 2.6</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.550 0.100 0.080 1</ambient>
+              <diffuse>0.700 0.150 0.100 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="container_8_door">
+      <static>true</static>
+      <pose>39.975 76 1.3 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.05 4.8 2.3</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.220 0.220 0.220 1</ambient>
+              <diffuse>0.280 0.280 0.280 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 防火堤 250 mm x 1.2 m，南侧开门洞（含门柱位），净通行 3 m 全高（机器狗通道） -->
+    <model name="dike_S_1">
+      <static>true</static>
+      <pose>27.45 81.125 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>10.9 0.25 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>10.9 0.25 1.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dike_S_2">
+      <static>true</static>
+      <pose>42.55 81.125 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>10.9 0.25 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>10.9 0.25 1.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dike_N">
+      <static>true</static>
+      <pose>35 97.375 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>26 0.25 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>26 0.25 1.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dike_W">
+      <static>true</static>
+      <pose>22.125 89.25 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.25 16 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.25 16 1.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="dike_E">
+      <static>true</static>
+      <pose>47.875 89.25 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.25 16 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.25 16 1.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.500 0.500 0.500 1</ambient>
+              <diffuse>0.550 0.550 0.550 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 防火堤门柱（西） -->
+    <model name="dike_gate_post_w">
+      <static>true</static>
+      <pose>33.2 81.125 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.6 0.25 1.5</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.6 0.25 1.5</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 防火堤门柱（东） -->
+    <model name="dike_gate_post_e">
+      <static>true</static>
+      <pose>36.8 81.125 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.6 0.25 1.5</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.6 0.25 1.5</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- T5 立式储罐 phi4.8 x 3.0 m，罐心距 1.9D=9.12 -->
+    <model name="tank_T5">
+      <static>true</static>
+      <pose>26 93.198 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>2.4</radius>
+              <length>3</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>2.4</radius>
+              <length>3</length>
+            </cylinder>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- T4 立式储罐 phi4.8 x 3.0 m，罐心距 1.9D=9.12 -->
+    <model name="tank_T4">
+      <static>true</static>
+      <pose>35.12 93.198 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>2.4</radius>
+              <length>3</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>2.4</radius>
+              <length>3</length>
+            </cylinder>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- T3 立式储罐 phi4.8 x 3.0 m，罐心距 1.9D=9.12 -->
+    <model name="tank_T3">
+      <static>true</static>
+      <pose>44.24 93.198 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>2.4</radius>
+              <length>3</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>2.4</radius>
+              <length>3</length>
+            </cylinder>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- T2 立式储罐 phi4.8 x 3.0 m，罐心距 1.9D=9.12 -->
+    <model name="tank_T2">
+      <static>true</static>
+      <pose>30.56 85.3 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>2.4</radius>
+              <length>3</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>2.4</radius>
+              <length>3</length>
+            </cylinder>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- T1 立式储罐 phi4.8 x 3.0 m，罐心距 1.9D=9.12 -->
+    <model name="tank_T1">
+      <static>true</static>
+      <pose>39.68 85.3 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>2.4</radius>
+              <length>3</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>2.4</radius>
+              <length>3</length>
+            </cylinder>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- 无人机起降点 12x10 -->
+    <model name="uav_pad">
+      <static>true</static>
+      <pose>12 89 0.05 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>12 10 0.1</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.220 0.220 0.220 1</ambient>
+              <diffuse>0.280 0.280 0.280 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="uav_mark_h1">
+      <static>true</static>
+      <pose>10.8 89 0.12 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 5.2 0.04</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="uav_mark_h2">
+      <static>true</static>
+      <pose>13.2 89 0.12 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 5.2 0.04</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <model name="uav_mark_h3">
+      <static>true</static>
+      <pose>12 89 0.12 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>3.6 1.2 0.04</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.900 0.900 0.900 1</ambient>
+              <diffuse>0.950 0.950 0.950 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- S1 联合厂房·房间3（西南角房间）近地面，面源 z=0.3~1.5 -->
+    <model name="source_S1_marker">
+      <static>true</static>
+      <pose>24 25 0.9 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 1.2 1.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.550 0.100 0.080 1</ambient>
+              <diffuse>0.700 0.150 0.100 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- S2 T5 罐顶 标高 3.0 m -->
+    <model name="source_S2_marker">
+      <static>true</static>
+      <pose>26 93.198 3.5 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 1.2 1</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.550 0.100 0.080 1</ambient>
+              <diffuse>0.700 0.150 0.100 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+    <!-- S3 建筑C·主实验厅 近地面 -->
+    <model name="source_S3_marker">
+      <static>true</static>
+      <pose>62.2 34.6 1.6 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1.2 1.2 1.2</size>
+            </box>
+          </geometry>
+          <material>
+              <ambient>0.550 0.100 0.080 1</ambient>
+              <diffuse>0.700 0.150 0.100 1</diffuse>
+              <specular>0.10 0.10 0.10 1</specular>
+              <emissive>0 0 0 1</emissive>
+            </material>
+        </visual>
+      </link>
+    </model>
+      <include>
+      <uri>model://sjtu_quad_px4</uri>
+      <pose>12 89 0.35 0 0 0</pose>
+    </include>
+
+</world>
+</sdf>

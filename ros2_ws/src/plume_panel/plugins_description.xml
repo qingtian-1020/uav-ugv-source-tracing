@@ -1,0 +1,7 @@
+<library path="plume_panel">
+  <class name="plume_panel/PlumePanel"
+         type="plume_panel::PlumePanel"
+         base_class_type="rviz_common::Panel">
+    <description>Toggle the plume MarkerArray on /plume/viz.</description>
+  </class>
+</library>

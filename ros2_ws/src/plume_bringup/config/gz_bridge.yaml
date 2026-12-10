@@ -1,0 +1,43 @@
+# ros_gz_bridge configuration for the chemical-plant plume scene.
+#
+# EVERY entry below was taken from a live `gz topic -l` / `gz topic -i -t` dump
+# of this exact world, not from a tutorial.  That matters because the topic
+# names are produced by the system plugins inside models/b2_simple/model.sdf and
+# are easy to guess wrong:
+#
+#   /b2/imu          sensor_msgs/Imu      <- <sensor type="imu"><topic>/b2/imu</topic>
+#   /b2/odom         nav_msgs/Odometry    <- OdometryPublisher, <odom_topic>/b2/odom</odom_topic>
+#   /b2/cmd_vel      geometry_msgs/Twist  -> VelocityControl, <topic>/b2/cmd_vel</topic>
+#
+# NOT bridged on purpose:
+#   /model/b2_simple/pose    is gz.msgs.Pose_V, which maps to
+#                            tf2_msgs/TFMessage, not to geometry_msgs/PoseStamped.
+#                            Bridging it as PoseStamped produces a bridge that
+#                            subscribes happily and never delivers a message.
+#                            Odometry already carries the pose, so we use that.
+#   /model/b2_simple/odometry_with_covariance
+#                            same information, larger message, no consumer.
+
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/b2/odom"
+  gz_topic_name: "/b2/odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/b2/cmd_vel"
+  gz_topic_name: "/b2/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/b2/imu"
+  gz_topic_name: "/b2/imu"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS

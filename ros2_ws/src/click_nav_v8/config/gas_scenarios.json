@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "note": "一个 scenario = (地图, 引擎, 气源组合, 风场)。指纹由这四项算出：指纹相同则场必须逐位相同，指纹不同则场必须不同。v8 与 v4 现在都有各自的 OpenFOAM+GADEN 工程（v8 = plant_100m_v8 三源 88 帧；v4 = plant_v4 单源 NH3 88 帧），两条链路的引擎相同、数据格式相同、RViz 显示链路相同，只是工程目录与场不同；解析高斯（engine=synthetic）保留作对照。",
+  "wind_uv": [2.83, 2.83],
+  "scenarios": {
+    "v8_gaden_3src": {
+      "label": "v8 / GADEN CFD / H2S+NH3+SO2",
+      "scene": "v8",
+      "map": "chemical_plant_v8",
+      "map_meta": "config/static_navigation_map_v8.json",
+      "engine": "gaden",
+      "occlusion": false,
+      "gaden_scene": "gaden_projects/plant_100m_v8/simulations/scene1.yaml",
+      "sources": [
+        ["H2S", 24, 25, 0.9, 13000.0],
+        ["NH3", 26, 93.198, 4.5, 8100.0],
+        ["SO2", 62.2, 34.6, 1.6, 7000.0]
+      ],
+      "note": "v8 的唯一真值场：OpenFOAM 风场 + GADEN 瞬态烟丝，88 帧预计算。源坐标照抄 sim_s*/sim.yaml。"
+    },
+    "v8_gauss_3src": {
+      "label": "v8 / 解析高斯+遮挡 / H2S+NH3+SO2",
+      "scene": "v8",
+      "map": "chemical_plant_v8",
+      "map_meta": "config/static_navigation_map_v8.json",
+      "engine": "synthetic",
+      "occlusion": true,
+      "sources": [
+        ["H2S", 24, 25, 0.9, 13000.0],
+        ["NH3", 26, 93.198, 4.5, 8100.0],
+        ["SO2", 62.2, 34.6, 1.6, 7000.0]
+      ],
+      "note": "对照实验：同图同源换引擎。用来量出「解析模型 vs GADEN」的差距，不要拿去当结论。"
+    },
+    "v8_gauss_1src_h2s": {
+      "label": "v8 / 解析高斯+遮挡 / 仅 H2S",
+      "scene": "v8",
+      "map": "chemical_plant_v8",
+      "map_meta": "config/static_navigation_map_v8.json",
+      "engine": "synthetic",
+      "occlusion": true,
+      "sources": [
+        ["H2S", 24, 25, 0.9, 13000.0]
+      ],
+      "note": "同一张图、不同气源设置：只剩一个源，另外两路必须严格读 0。"
+    },
+    "v4_gaden_1src": {
+      "label": "v4 / GADEN CFD / NH3 单源（罐壁法兰）",
+      "scene": "v4",
+      "map": "chemical_plant_v4",
+      "map_meta": "config/static_navigation_map_v4.json",
+      "engine": "gaden",
+      "occlusion": false,
+      "gaden_project": "gaden_projects/plant_v4/environment_configurations/config1",
+      "gaden_scene": "gaden_projects/plant_v4/environment_configurations/config1/scenes/scene1.yaml",
+      "wind_uv": [-2.83, 2.83],
+      "sources": [
+        ["NH3", 22.5, -19.5, 0.5, 100.0]
+      ],
+      "note": "v4 唯一真值场：site_v4 的 135° 东南风 + GADEN 瞬态烟丝，353 帧 @2 s（iteration 0..352 = t 0..704 s，一次 12 分钟连续释放），播 30..352 一遍后冻结（loop: false，播完即停，不回绕）。源 = 罐 1 罐壁底部排污法兰，已吸附到它释放格的中心 (22.5,-19.5,0.5) = 格 (72,20,0)；不再写 0.6 m 那个落在格面上的值——GADEN 用 trunc((p-min)/cell)，源在格面上时核被八格切分，源格只读到峰值的 1/13（实测 69 vs 893 ppm）。Q 只作标量记念（GADEN 用 filamentPPMcenter=100 / numFilaments_sec=110 定释放率）。engine=gaden 时 occlusion 必须 false：绕流与墙后堆积已经由 CFD+丝状体算过，再乘解析遮挡会二次扣减。"
+    },
+    "v4_gauss_3src": {
+      "label": "v4 / 解析高斯+遮挡 / H2S+NH3+SO2",
+      "scene": "v4",
+      "map": "chemical_plant_v4",
+      "map_meta": "config/static_navigation_map_v4.json",
+      "engine": "synthetic",
+      "occlusion": true,
+      "sources": [
+        ["H2S", 22.5, -13.5, 0.5, 13000.0],
+        ["NH3", -27.5, 0.5, 4.5, 8100.0],
+        ["SO2", -34.5, -35.5, 1.5, 7000.0]
+      ],
+      "note": "v4 默认场景。三个源都落在围墙内的空地，避开建筑包围盒；Q 沿用 v8 量级，只换位置。"
+    },
+    "v4_gauss_1src_nh3": {
+      "label": "v4 / 解析高斯+遮挡 / NH3 单源（= v4_gaden_1src 的对照）",
+      "scene": "v4",
+      "map": "chemical_plant_v4",
+      "map_meta": "config/static_navigation_map_v4.json",
+      "engine": "synthetic",
+      "occlusion": true,
+      "wind_uv": [-2.83, 2.83],
+      "sources": [
+        ["NH3", 22.5, -19.5, 0.5, 100.0]
+      ],
+      "note": "只换引擎的 A/B：源坐标、风矢量(-2.83,2.83)与 v4_gaden_1src 完全一致，唯一变量是 synthetic vs gaden。两者形状必须不同：解析给的是从源点向西北的张角锥（x 0..22,y -20..1，约 80 个可见格），GADEN 给的是被 2 m 围墙拧成钩形、铺满全厂（x -46..22,y -20..35，约 400 格）。注意 Q 只是高斯的标量强度，与 GADEN 的 filamentPPMcenter/numFilaments_sec 不同量纲：这一组只比形状，不比浓度量级。"
+    },
+    "v4_gauss_1src_h2s": {
+      "label": "v4 / 解析高斯+遮挡 / 仅 H2S",
+      "scene": "v4",
+      "map": "chemical_plant_v4",
+      "map_meta": "config/static_navigation_map_v4.json",
+      "engine": "synthetic",
+      "occlusion": true,
+      "sources": [
+        ["H2S", 22.5, -13.5, 0.5, 13000.0]
+      ],
+      "note": "同一张图、不同气源设置。风矢量沿用注册表默认的西南 4 m/s（与 v4_gaden_1src 的东南风不同），所以这一组只能比源、不能当引擎对照。"
+    },
+    "v4_gauss_none": {
+      "label": "v4 / 无气源",
+      "scene": "v4",
+      "map": "chemical_plant_v4",
+      "map_meta": "config/static_navigation_map_v4.json",
+      "engine": "synthetic",
+      "occlusion": true,
+      "sources": [],
+      "note": "下界对照：三台必须全程读 0。用来证明传感器不是恒返非零。"
+    },
+    "v4_gauss_v8coords": {
+      "label": "v4 / 解析高斯+遮挡 / 借用 v8 源坐标（对照）",
+      "scene": "v4",
+      "map": "chemical_plant_v4",
+      "map_meta": "config/static_navigation_map_v4.json",
+      "engine": "synthetic",
+      "occlusion": true,
+      "sources": [
+        ["H2S", 24.0, 25.0, 0.9, 13000.0],
+        ["NH3", 26.0, 93.198, 4.5, 8100.0],
+        ["SO2", 62.2, 34.6, 1.6, 7000.0]
+      ],
+      "note": "只用于校验「同一组源坐标放到不同地图上必须得到不同的场」：v8 的 y=93.198 在 v4 里已出围墙，必然不同。不要用于演示。"
+    }
+  }
+}

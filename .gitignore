@@ -1,0 +1,182 @@
+# ============================================================
+# uav_dog_plume —— 团队发布用 .gitignore（2026-12-10 定稿）
+#
+# 目标：团队 Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic 装好后，
+#       clone → bash scripts/fetch_gaden_core.sh → colcon build 就能跑，
+#       不需要编 CFD、不需要编 PX4。
+#
+# 四层取舍：
+#   1) 跑得起来必需的 → 进仓（源码 / world / 地图 / GADEN 预计算羽流 / PX4 运行时）
+#   2) 体积大且能用命令重建的 → 不进（build、OpenFOAM 算例、ParaView 序列）
+#   3) copyleft 的第三方算法代码 → 不进仓，用 scripts/fetch_gaden_core.sh 现取
+#   4) 一次性产物 → 不进（探针脚本、备份、截图、帧转储）
+# ============================================================
+
+# ---------- ROS 2 构建产物 ----------
+build/
+install/
+log/
+
+# ---------- Python ----------
+__pycache__/
+*.pyc
+*.pyo
+.venv*/
+venv/
+
+# ---------- 编辑器 / 系统 ----------
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+
+# ---------- 第三方 GADEN 源码：vendored（不用 submodule）----------
+# 上游 https://github.com/MAPIRlab/gaden.git @ ccb02e9（LGPL-3.0）
+#
+# 为什么最终不用 submodule：GADEN 必须编译（C++ ROS 包），团队无论如何要跑
+# colcon build。而 submodule 还额外要求：init --recursive（拉 582M，其中
+# test_env 315M 本工程零使用）→ 把 .gitmodules 里的 git@ 改成 https://
+# （团队没配 SSH key）→ 注释掉 gaden_common/CMakeLists.txt 的
+# include(cmake/gui.cmake)（configure 时会联网拉 ament_imgui 卡死）。
+# 三步里漏一步就编不过。
+#
+# 改成直接放进主仓：去掉 .git(216M) 与 test_env(315M) 后本体只有 53M，
+# 上面两处 patch 已经打好，团队 clone 完直接 colcon build 一次成功。
+third_party/gaden/.git/
+third_party/gaden/test_env/
+# gaden_gui 已在 gaden_common/CMakeLists.txt 里注释掉（gui.cmake 会联网拉 imgui）
+third_party/gaden/gaden_common/third_party/gaden_gui/
+
+# ---------- gaden_core：GPL-3.0，不随仓库分发（用户决定 2026-12-10）----------
+# 上游 https://github.com/MAPIRlab/gaden_core.git @ 1a20e35（GPL-3.0）
+# 它是 GADEN 的扩散算法内核（MAPIRlab 论文实现的烟丝模型），强著佐权。
+# 决定：算法后续自研，不把这段 GPL 代码放进公开仓库。
+#
+# 代价必须知道：gaden_common/CMakeLists.txt:12 是 add_subdirectory(third_party/gaden_core)，
+# 缺了它 gaden_common 直接 configure 失败，连带 gaden_player / gaden_environment /
+# gaden_filament_simulator / gaden_preprocessing 全部编不出来 —— 也就是没有 /odor_value。
+# 所以团队 clone 后第一步必须跑：
+#     bash scripts/fetch_gaden_core.sh
+# 脚本按上面锁定的 commit 拉取，并把 4 个嵌套子模块的 git@ 改写成 https://。
+third_party/gaden/gaden_common/third_party/gaden_core/
+
+# gaden_ws/src 只是 9 个指向 third_party/gaden 的软链，要保留（纯文本）
+!gaden_ws/src/
+
+# ---------- GADEN 构建目录 ----------
+# install/gaden_player/.../player 软链到 build/…，本地删了当场破 gaden_player；
+# 但它是可重建的编译产物，不进仓。
+gaden_ws/build/
+gaden_ws/install/
+gaden_ws/log/
+
+# ---------- OpenFOAM 原生算例：不推（用户决定）----------
+# site_v4 568M + site_100m_v8 525M，含 polyMesh/faces(56M)、时间步场(75~97M)、
+# processor0-5 并行副本。团队不需要复算 CFD —— 羽流结果已在
+# gaden_projects/*/environment_configurations/config1/simulations 里。
+cfd/site_v4/
+cfd/site_100m_v8/
+cfd/site_100m/
+# 但要保留：
+#   cfd/wind_*_at_cell_centers.csv（3×17M）—— gaden_preprocessing 的输入，
+#     是"CFD 风场 → GADEN 羽流"这条链的唯一可复现证据
+#   cfd/chemical_plant/（944K）—— OpenFOAM 网格化用的 obj + snappyHexMeshDict
+#      + geometry_stl(520K)，团队想自己重算时的起点
+
+# ---------- ParaView 时间序列：不推 ----------
+# 353 帧 × 2 场景 = 721M，单帧 vti 无源码价值。
+paraview_v4/
+paraview_v8_full/
+
+# ---------- 本地备份 / 归档 ----------
+_backup/
+_archive/
+worlds/_bak_*/
+*.bak
+*.bak.*
+
+# ---------- worlds：只推 v4 / v8 系列 ----------
+# v2/v3/v5/v6/v7/v9/v10/v11 是历史迭代（v5 被旧探针脚本引用、v10/v11 是
+# map_build 的示例路径），全链路用不到。用户明确要求只推 v4 + v8。
+worlds/*.world
+!worlds/chemical_plant_v4.world
+!worlds/chemical_plant_v4_gz.world
+!worlds/chemical_plant_v8.world
+!worlds/chemical_plant_v8_gz.world
+!worlds/chemical_plant_v8_uav.world
+
+worlds/*.json
+!worlds/v4_geometry.json
+!worlds/v8_geometry.json
+
+worlds/*.txt
+!worlds/v8_geometry.txt
+
+# 说明：
+#   v4.world / v8.world       —— SDF 1.6 源文件（CFD/GADEN 建工程的输入）
+#   *_gz.world                —— gz-sim 8 可运行版（launch 实际加载的是这两个）
+#   v8_uav.world              —— 无人机气体巡检专用（uav_gas_v8/ab.launch 用）
+#   v4/v8_geometry.json       —— 建图 + plume_viz + world_buildings 的几何源
+#   v8_geometry.txt           —— 人类可读版，便于核对
+
+# ---------- PX4 运行时：推（团队不用再编）----------
+# 用户决定：推上去让他们直接能用。119M（bin/px4 单文件 57M，
+# 低于 GitHub 100M 硬限制）。
+# 只推 runtime 二进制；源码、venv、构建缓存都不推。
+_deps/*
+!_deps/px4_runtime/
+
+# ---------- 一次性探针 / 补丁脚本 ----------
+# 都是排查某一次 bug 时留下的，进了仓库只会让团队误以为要跑。
+_patch_*.py
+_probe_*.sh
+_probe_*.py
+_cmp_frames.py
+_rerun_720.sh
+_sample_wrap_v4.py
+_find_wrap_probe_v4.py
+_add_cap_yaml.py
+_tmp_*.sh
+
+# ---------- 中间产物 / 交付物 ----------
+_out/
+sensor_ab/
+ws_sensors/
+_work/
+.handoff/
+deliverables_v*/
+
+# ---------- dashboards：运行时输出目录，不推 ----------
+# plume_dashboard.py 默认往这里写 plume_slice_latest.png（每 3 s 覆盖一次），
+# 9.5M 里几乎全是 PNG。团队 clone 后第一次跑就会自动生成。
+dashboards/
+
+# ---------- docs：团队说明书暂不推（用户决定）----------
+# 后续按"实际推上去的内容"重写一份再放进来。
+docs/
+
+# ---------- _tests：只留运维脚本 ----------
+# 保留：stop_all / health_check / verify_all / selftest_* / scan_gas_plane /
+#       plume_ctl / map_smoke* / t_guard_v8 / t_verify_negative
+# 排除：一次性探针 + 备份
+_tests/probe_*.py
+_tests/__pycache__/
+
+# ---------- 地图候选 ----------
+# 每次改 world 几何都会重扫一份候选栅格（每个 3~10M）。只保留 maps/candidates
+# 里被 config/static_navigation_map_v*.json 引用的那两个，其余是历史试验。
+ros2_ws/src/click_nav_v8/maps/candidates/v4/v4_gazebo_collision_198f31895aec/
+ros2_ws/src/click_nav_v8/maps/candidates/v4/v4_gazebo_collision_6a20c6976d28/
+ros2_ws/src/click_nav_v8/maps/candidates/v4/v4_gazebo_collision_aa2875b1b66e/
+ros2_ws/src/click_nav_v8/maps/candidates/v8/v8_gazebo_collision_b74e0e27b72e/
+
+# ---------- 调参日志 / 大包 ----------
+*.bag
+*.mcap
+
+# ---------- Release 打包产物 ----------
+# scripts/release/make_release.sh 的输出。
+# 注意必须锚定根目录：写成 release/ 会连 scripts/release/ 一起忽略掉。
+/release/

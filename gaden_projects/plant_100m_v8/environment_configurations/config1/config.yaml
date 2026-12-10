@@ -1,0 +1,25 @@
+# Environment for the 100 m x 100 m plant, chemical_plant_v8.world.
+# Paths are resolved relative to THIS file's directory (config1/).
+models:
+  - ../../cad_models/prod_bldg.stl
+  - ../../cad_models/pilot_bldg.stl
+  - ../../cad_models/util_bldg.stl
+  - ../../cad_models/containers.stl
+  - ../../cad_models/dike.stl
+  - ../../cad_models/tanks.stl
+  - ../../cad_models/fences.stl
+outlets_models:
+  - ../../cad_models/bounds.stl
+
+# The reader appends "_{i}.csv", so this resolves to wind_simulations/wind_0.csv
+unprocessed_wind_files: ../../wind_simulations/wind
+
+# A point guaranteed to sit in free air; the flood fill starts here to decide
+# which cells are reachable (Free) and which are sealed inside solids.
+empty_point: [55.5, 55.5, 1.5]
+
+# Must match the spacing of the wind CSV grid (--dx 1).
+cell_size: 1.0
+
+# false -> the CSV carries one position + one velocity per line (our CFD export)
+uniformWind: false

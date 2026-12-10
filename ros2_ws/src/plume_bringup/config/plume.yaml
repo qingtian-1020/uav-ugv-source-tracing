@@ -1,0 +1,6 @@
+# Defaults for the plume bring-up.  Everything here can also be overridden on
+# the command line, e.g.
+#   ros2 launch plume_bringup plant_sim.launch.py headless:=false patrol:=true
+
+/**:
+  ros__parameters: {}

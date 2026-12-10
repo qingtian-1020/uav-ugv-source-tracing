@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>厂区点击导航 · Go2 + 双 x500</title>
+<style>
+  :root{
+    --bg:#eff3f7; --panel:#ffffff; --line:#d7e0e7; --ink:#193047; --muted:#63788b;
+    --accent:#176a81; --ok:#207258; --warn:#8a5a00; --bad:#a13d31;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.55 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:#18324b;color:#fff}
+  header h1{font-size:21px;margin:0;font-weight:600}
+  header .meta{color:#c9dce8;font-size:12.5px}
+  header .spacer{flex:1}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;
+       border-radius:6px;cursor:pointer;font:inherit;font-size:13px;transition:.12s}
+  .btn:hover{background:#eef3f7}
+  .btn:disabled{opacity:.42;cursor:not-allowed}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#11505f}
+  .btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+  .btn.danger:hover{background:#7d2c23}
+  main{display:grid;grid-template-columns:minmax(520px,1fr) 372px;gap:18px;
+       padding:18px 22px 28px;align-items:start;max-width:1560px;margin:0 auto}
+  @media (max-width:1080px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;
+        box-shadow:0 2px 12px #17354c0b}
+  .card h2{font-size:13px;margin:0 0 12px;font-weight:600;color:var(--muted);
+           letter-spacing:.5px;text-transform:uppercase}
+  #mapWrap{position:relative;background:#d8e0e8;border-radius:10px;border:1px solid #b3c3ce;
+           overflow:hidden;cursor:crosshair;aspect-ratio:1/1}
+  canvas{display:block;width:100%;height:100%}
+  #hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--muted);
+        background:rgba(255,255,255,.9);padding:4px 8px;border-radius:5px;pointer-events:none}
+  #cursor{position:absolute;right:10px;bottom:8px;font-size:11.5px;color:#31485c;
+          background:rgba(255,255,255,.92);padding:4px 8px;border-radius:5px;pointer-events:none}
+  .stack{display:flex;flex-direction:column;gap:14px}
+  .plat{border:1px solid var(--line);border-radius:9px;padding:10px;cursor:pointer;
+        transition:.12s;background:#fff}
+  .plat:hover{border-color:#a9bccb}
+  .plat.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(23,106,129,.14)}
+  .plat .row{display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  .plat .nm{font-weight:600}
+  .plat .pos{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;margin-left:auto}
+  .badge{font-size:11px;padding:1px 8px;border-radius:20px;border:1px solid transparent;white-space:nowrap}
+  .b-idle{background:#eceff1;color:#546e7a;border-color:#cfd8dc}
+  .b-run{background:#e3f0f5;color:#11505f;border-color:#bcd9e2}
+  .b-ok{background:#e9f4ef;color:#207258;border-color:#c5e2d5}
+  .b-bad{background:#fdecea;color:#8c1d18;border-color:#f5c6c2}
+  .b-warn{background:#fff4e5;color:#8a4b00;border-color:#ffe0b2}
+  .task{margin-top:6px;font-size:12px;color:var(--muted)}
+  .goal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+  input[type=number]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;
+                     font:inherit;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%}
+  .actions{display:flex;gap:8px;margin-top:12px}
+  .actions .btn{flex:1}
+  .legend{display:grid;grid-template-columns:auto 1fr;gap:5px 9px;font-size:12px;
+          color:var(--muted);align-items:center}
+  .sw{width:13px;height:13px;border-radius:3px;border:1px solid rgba(0,0,0,.14)}
+  dl{display:grid;grid-template-columns:86px 1fr;gap:7px 10px;font-size:13px;margin:0}
+  dt{color:var(--muted)}
+  dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  #message{white-space:pre-wrap;overflow-wrap:anywhere;min-height:42px;font-size:13px;
+           line-height:1.65;color:var(--bad);margin-top:10px}
+  #history{padding:0;margin:0;list-style:none;font-size:12.5px;color:var(--muted)}
+  #history li{padding:7px 0;border-bottom:1px solid #e7eef2}
+  #history li:last-child{border-bottom:0}
+  .foot{font-size:11.5px;margin-top:14px;color:#7a8d9c;line-height:1.7}
+  #toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:50}
+  #toast div{background:#263238;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;
+             box-shadow:0 6px 18px rgba(0,0,0,.18);animation:in .18s ease-out}
+  #toast div.bad{background:#a13d31}
+  #toast div.ok{background:#207258}
+  @keyframes in{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+  .rowline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .sub{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>厂区点击导航</h1>
+  <span class="meta" id="mapMeta">正在连接…</span>
+  <span class="spacer"></span>
+  <button class="btn danger" id="estopAll">全部急停</button>
+</header>
+
+<main>
+  <div class="stack">
+    <div class="card">
+      <div id="mapWrap">
+        <canvas id="map"></canvas>
+        <div id="hint">单击地图 = 立即预览路径；再点「开始导航」才动</div>
+        <div id="cursor">地图单位 m，横轴 x，纵轴 y</div>
+      </div>
+      <div class="rowline" style="margin-top:12px">
+        <label style="margin:0"><input id="inflate" type="checkbox" checked> 显示规划净空限制</label>
+        <span class="sub" id="sliceInfo"></span>
+      </div>
+      <div class="rowline">
+        <label style="margin:0">查看切片高度 <b id="viewZLab">6.0 m</b></label>
+        <input type="range" id="viewZ" min="0.3" max="10.5" step="0.3" value="6" style="max-width:260px">
+        <button class="btn" id="sliceApply">切换切片</button>
+        <button class="btn" id="targetSlice" hidden>查看目标高度</button>
+      </div>
+      <div class="legend" style="margin-top:10px">
+        <span class="sw" style="background:#ffffff"></span><span>自由（可通行）</span>
+        <span class="sw" style="background:#273d51"></span><span>占据（厂房 / 罐 / 围墙）</span>
+        <span class="sw" style="background:#c2cdd7"></span><span>未知（禁止进入）</span>
+        <span class="sw" style="background:#efd8b3"></span><span>本层净空不足</span>
+        <span class="sw" style="background:#c3b1d5"></span><span>其他高度或边界净空</span>
+      </div>
+      <div class="foot" id="reasonLegend">禁行原因：棕色＝本层障碍机体净空；蓝灰＝本层未知净空；紫色＝其他高度或边界净空；浅橙＝跟踪与规划余量。鼠标移到格子可查看原因。</div>
+    </div>
+
+    <div class="card">
+      <h2>航路高度曲线</h2>
+      <canvas id="profile" style="height:170px;border-radius:8px;background:#f7fafc"></canvas>
+      <div class="foot">横轴为航路累计距离，纵轴为 map 高度；蓝线为规划航路，绿线为本次任务观测轨迹。</div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <h2>平台（点击卡片切换）</h2>
+      <div class="stack" id="platforms" style="gap:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2>目标</h2>
+      <div class="goal">
+        <div><label for="gx">X（东，m）</label><input type="number" id="gx" step="0.1" value="14.5"></div>
+        <div><label for="gy">Y（北，m）</label><input type="number" id="gy" step="0.1" value="-4"></div>
+      </div>
+      <div style="margin-top:8px" id="zRow">
+        <label for="gz">目标高度 Z（m）<span id="zLo"></span></label>
+        <input type="number" id="gz" step="0.1" value="6">
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnPreview" disabled>预览目标</button>
+        <button class="btn primary" id="btnGo" disabled>开始导航</button>
+      </div>
+      <div class="actions">
+        <button class="btn" id="btnCancel" disabled>取消任务</button>
+        <button class="btn" id="btnCenter">居中本机</button>
+      </div>
+      <div class="actions" id="landRow" style="display:none">
+        <button class="btn" id="btnLand">降落</button>
+      </div>
+      <div class="foot">点击地图先预览路径。查看切片与任务目标高度各自独立，机器狗使用地面规划层。冻结地图中的未知区域禁行。</div>
+    </div>
+
+    <div class="card">
+      <h2>导航任务</h2>
+      <dl>
+        <dt>平台</dt><dd id="pPlatform">—</dd>
+        <dt>当前位置</dt><dd id="pPose">—</dd>
+        <dt>目标</dt><dd id="pGoal">—</dd>
+        <dt>任务状态</dt><dd id="pState">—</dd>
+        <dt>路径长度</dt><dd id="pLength">—</dd>
+        <dt>到目标距离</dt><dd id="pDistance">—</dd>
+        <dt>最终误差</dt><dd id="pError">—</dd>
+        <dt>任务 ID</dt><dd id="pTaskId">—</dd>
+      </dl>
+      <div id="message" role="status" aria-live="polite"></div>
+      <h2 style="margin-top:16px">最近任务</h2>
+      <ul id="history"></ul>
+      <div class="foot" id="version"></div>
+    </div>
+  </div>
+</main>
+<div id="toast"></div>
+
+<script>
+// 上游 click_navigation.html 的状态/原因语义，原样搬过来；执行层不同不影响文案。
+const NAMES = {planning:'规划中', preview:'路径预览，等待开始', executing:'执行中',
+               queued:'排队等待航路',
+               stopping:'停止与确认中', succeeded:'已到达', cancelled:'已取消',
+               failed:'失败', rejected:'目标被拒绝', holding:'等待让行'};
+const TERMINAL = s => ['succeeded','cancelled','failed','rejected'].includes(s);
+const COLORS = {0:[194,205,215], 1:[255,255,255], 2:[39,61,81], 3:[239,216,179], 4:[195,177,213]};
+const REASONS = {'cancelled before motion':'已取消预览，机器人未启动运动。',
+  'cancel requested':'取消请求已处理，请以任务状态确认是否停稳。',
+  'initializing trot':'机器狗正在起立并准备步态。',
+  'position unavailable or stale':'位置数据不可用，等待仿真恢复。',
+  'tilt exceeded 0.25 rad':'机身倾角超过保护门限，任务已停止。',
+  'busy; cancel the previous task first':'已有任务，请先完成或取消。'};
+
+let REG=null, SEL=null, STATE={}, MAPS={}, MAPID=null;
+let view={k:0,panX:0,panY:0};
+let baseCanvas=null, baseKey=null, localError='', lastTaskId='', autoTaskId='';
+const canvas=document.getElementById('map'), ctx=canvas.getContext('2d');
+const profCanvas=document.getElementById('profile'), pctx=profCanvas.getContext('2d');
+
+function toast(msg, kind){
+  const d=document.createElement('div');
+  if(kind) d.className=kind;
+  d.textContent=msg;
+  document.getElementById('toast').appendChild(d);
+  setTimeout(()=>d.remove(), 3800);
+}
+async function jget(url){
+  const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(3000):undefined});
+  const j=await r.json().catch(()=>({error:r.statusText}));
+  if(!r.ok) throw new Error(j.error||r.statusText);
+  return j;
+}
+async function jpost(url, body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+                          body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({error:r.statusText}));
+  if(!r.ok) throw new Error(j.error||r.statusText);
+  return j;
+}
+const base = p => `http://127.0.0.1:${p}`;
+
+function readableReason(text){
+  if(!text) return '';
+  if(REASONS[text]) return REASONS[text];
+  return text.replace(/^目标[:：] /,'目标：').replace('outside map','超出地图范围')
+             .replace('insufficient clearance','净空不足').replace('unknown','未知区域')
+             .replace('occupied','障碍区域');
+}
+
+// ---------------- 启动 ----------------
+async function boot(){
+  try{ REG=await jget('/api/registry'); }
+  catch(e){ try{ REG=await jget('http://127.0.0.1:8765/api/registry'); }
+            catch(e2){ toast('连不上任何导航节点，先启动 launch','bad'); return; } }
+  if(!REG.platforms){ toast('注册表为空','bad'); return; }
+  const names=Object.keys(REG.platforms);
+  // 深链：?platform=uav1 直接进对应平台（上游用 /dog/ /drone/ 路径做同一件事）
+  const want=new URLSearchParams(location.search).get('platform');
+  SEL=(want&&REG.platforms[want])?want:names[0];
+  buildCards(names);
+  document.getElementById('mapMeta').textContent =
+    `地图 ${REG.map?(REG.map.version||''):''} · ${names.length} 个平台 · 0.3 m 栅格`;
+  resize();
+  await selectPlatform(SEL, true);
+  await refresh();
+  setInterval(refresh, 600);
+}
+
+function buildCards(names){
+  const box=document.getElementById('platforms');
+  box.innerHTML='';
+  names.forEach(n=>{
+    const c=REG.platforms[n];
+    const el=document.createElement('div');
+    el.className='plat'; el.id='card-'+n;
+    el.innerHTML=`<div class="row">
+        <span class="dot" style="background:${c.color}"></span>
+        <span class="nm">${c.label}</span>
+        <span class="badge b-idle" id="badge-${n}">离线</span>
+        <span class="pos" id="pos-${n}">--</span>
+      </div>
+      <div class="task" id="task-${n}">等待状态…</div>`;
+    el.onclick=()=>selectPlatform(n);
+    box.appendChild(el);
+  });
+}
+
+async function selectPlatform(n, first){
+  SEL=n;
+  autoTaskId='';   // 换平台后允许重新跟随该平台正在执行的目标高度
+  Object.keys(REG.platforms).forEach(k=>{
+    const el=document.getElementById('card-'+k);
+    if(el) el.classList.toggle('sel', k===n);
+  });
+  const c=REG.platforms[n], isDog=c.kind==='dog', prof=c.profile||{};
+  document.getElementById('zRow').style.display=isDog?'none':'';
+  document.getElementById('landRow').style.display=isDog?'none':'flex';
+  document.getElementById('targetSlice').hidden=isDog;
+  const range=prof.goal_z_range||[1.2,9.3];
+  document.getElementById('zLo').textContent=isDog?'':`（${range[0]}–${range[1]} m）`;
+  const vz=document.getElementById('viewZ');
+  vz.min=isDog?0.3:(range[0]||1.2);
+  vz.max=isDog?1.5:(range[1]||9.3);
+  vz.value=isDog?0.6:6.0;
+  document.getElementById('viewZLab').textContent=(+vz.value).toFixed(1)+' m';
+  if(first){ await loadMap(); }
+  else { await loadMap(); render(); renderPanel(); }
+}
+
+// ---------------- 数据 ----------------
+async function refresh(){
+  if(!REG) return;
+  const names=Object.keys(REG.platforms);
+  await Promise.all(names.map(async n=>{
+    try{ STATE[n]=await jget(base(REG.platforms[n].port)+'/api/status'); }
+    catch(e){ STATE[n]=null; }
+  }));
+  const st=STATE[SEL];
+  if(st && MAPID && st.map_id && st.map_id!==MAPID.map_id){
+    // 上游的 map_id 守卫：页面还开着旧地图时，点出来的坐标在新图上可能
+    // 正好落在墙里，所以宁可拒绝操作并提示刷新。
+    if(!window.__mapToast){ window.__mapToast=1; toast('地图已变化，请刷新页面','bad'); }
+  }
+  await followTaskSlice(st);
+  renderCards(); render(); renderPanel(); renderProfile();
+}
+
+// 开始导航后，把预览地图切到「目标所在高度」的切片。
+// 为什么要有：无人机目标带 z，但页面上的切片是手选的；不跟着切，用户
+// 看到的是 6 m 那一层，而飞机实际在 2.4 m 飞，路径看着"穿墙"或"绕远"。
+// 只在任务第一次进入 executing 时切一次（同一 task id 不重复），避免把
+// 用户后来手动拨的切片又拽回去。
+async function followTaskSlice(st){
+  const t=st&&st.task;
+  if(!t || !t.id || t.state!=='executing' || t.id===autoTaskId) return;
+  autoTaskId=t.id;
+  const z=t.target?+t.target[2]:NaN;
+  if(!isFinite(z)) return;
+  const vz=document.getElementById('viewZ');
+  const zz=Math.max(+vz.min, Math.min(+vz.max, z));
+  if(Math.abs(zz-(+vz.value))<0.05) return;
+  vz.value=zz;
+  document.getElementById('viewZLab').textContent=zz.toFixed(1)+' m';
+  document.getElementById('mapWrap').dataset.slice=zz.toFixed(1);  // 便于自动化验证当前切片
+  await loadMap(); render();
+  toast('已切换到目标高度 '+zz.toFixed(1)+' m 的地图层','ok');
+}
+
+function curKey(){ return `${SEL}@${(+document.getElementById('viewZ').value).toFixed(1)}`; }
+
+async function loadMap(){
+  const key=curKey();
+  if(MAPS[key]) return;
+  const c=REG.platforms[SEL], z=+document.getElementById('viewZ').value;
+  try{
+    const m=await jget(`${base(c.port)}/api/map?z=${z}`);
+    const bin=atob(m.cells_b64), arr=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    m.cells=arr;
+    MAPS[key]=m; MAPID=m;
+    baseCanvas=null; baseKey=null;
+    if(!view.k) fitView(m);
+  }catch(e){ toast('地图加载失败：'+e.message,'bad'); }
+}
+
+function fitView(m){
+  const W=canvas.clientWidth||640, H=canvas.clientHeight||640;
+  const span=Math.max(m.width,m.height)*m.cell;
+  view.k=Math.max(1,Math.min(W,H)/span*0.98);
+  view.panX=0; view.panY=0;
+}
+
+// ---------------- 画布 ----------------
+function resize(){
+  const wrap=document.getElementById('mapWrap');
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=wrap.clientWidth*dpr; canvas.height=wrap.clientHeight*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const pw=profCanvas.clientWidth*dpr, ph=profCanvas.clientHeight*dpr;
+  profCanvas.width=pw; profCanvas.height=ph;
+  pctx.setTransform(dpr,0,0,dpr,0,0);
+  render(); renderProfile();
+}
+
+function w2s(x,y,m){
+  const W=canvas.clientWidth,H=canvas.clientHeight,k=view.k||1;
+  const px=(x-m.origin[0])*k+view.panX+(W-m.width*m.cell*k)/2;
+  const py=H-((y-m.origin[1])*k+view.panY+(H-m.height*m.cell*k)/2);
+  return [px,py];
+}
+function s2w(px,py,m){
+  const W=canvas.clientWidth,H=canvas.clientHeight,k=view.k||1;
+  const x=(px-view.panX-(W-m.width*m.cell*k)/2)/k+m.origin[0];
+  const y=(H-py-view.panY-(H-m.height*m.cell*k)/2)/k+m.origin[1];
+  return [x,y];
+}
+
+function paintBase(m){
+  const key=curKey()+(document.getElementById('inflate').checked?'#1':'#0');
+  if(baseCanvas && baseKey===key) return baseCanvas;
+  const c=document.createElement('canvas');
+  c.width=m.width; c.height=m.height;
+  const g=c.getContext('2d'), img=g.createImageData(m.width,m.height), d=img.data;
+  const inflate=document.getElementById('inflate').checked;
+  for(let j=0;j<m.height;j++){
+    const row=(m.height-1-j)*m.width;
+    for(let i=0;i<m.width;i++){
+      let v=m.cells[j*m.width+i];
+      if(!inflate && (v===3||v===4)) v=1;
+      const rgb=COLORS[v]||COLORS[1];
+      const o=(row+i)*4;
+      d[o]=rgb[0]; d[o+1]=rgb[1]; d[o+2]=rgb[2]; d[o+3]=255;
+    }
+  }
+  g.putImageData(img,0,0);
+  baseCanvas=c; baseKey=key;
+  return c;
+}
+
+function render(){
+  const m=MAPS[curKey()]||MAPID;
+  const W=canvas.clientWidth,H=canvas.clientHeight;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#d8e0e8'; ctx.fillRect(0,0,W,H);
+  if(!m||!m.cells){ ctx.fillStyle='#63788b'; ctx.font='13px system-ui'; ctx.fillText('正在加载地图…',16,24); return; }
+  if(!view.k||!isFinite(view.k)||view.k<=0) fitView(m);
+  const k=view.k, base=paintBase(m);
+  const [bx,by]=w2s(m.origin[0],m.origin[1]+m.height*m.cell,m);
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(base,bx,by,m.width*m.cell*k,m.height*m.cell*k);
+  ctx.imageSmoothingEnabled=true;
+  ctx.strokeStyle='rgba(25,48,71,.28)'; ctx.lineWidth=1;
+  const [ax,ay]=w2s(m.origin[0],m.origin[1]+m.height*m.cell,m);
+  const [bx2,by2]=w2s(m.origin[0]+m.width*m.cell,m.origin[1],m);
+  ctx.strokeRect(ax,ay,bx2-ax,by2-ay);
+
+  Object.keys(REG.platforms).forEach(n=>{
+    const st=STATE[n]; if(!st||!st.pose) return;
+    const [px,py]=w2s(st.pose[0],st.pose[1],m);
+    const col=REG.platforms[n].color;
+    if(n===SEL && st.task && st.task.path && st.task.path.length>1){
+      ctx.beginPath();
+      st.task.path.forEach((p,i)=>{ const [qx,qy]=w2s(p[0],p[1],m); i?ctx.lineTo(qx,qy):ctx.moveTo(qx,qy); });
+      ctx.strokeStyle='#007b9a'; ctx.lineWidth=3; ctx.stroke();
+      const t=st.task.target, [gx,gy]=w2s(t[0],t[1],m);
+      ctx.strokeStyle='#d15b27'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(gx-8,gy-8); ctx.lineTo(gx+8,gy+8);
+      ctx.moveTo(gx+8,gy-8); ctx.lineTo(gx-8,gy+8); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(px,py,n===SEL?7:5,0,Math.PI*2);
+    ctx.fillStyle=col; ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle='#193047'; ctx.font='600 11px system-ui';
+    ctx.fillText(REG.platforms[n].label,px+10,py+4);
+  });
+}
+
+function renderCards(){
+  Object.keys(REG.platforms).forEach(n=>{
+    const st=STATE[n], badge=document.getElementById('badge-'+n);
+    const pos=document.getElementById('pos-'+n), task=document.getElementById('task-'+n);
+    if(!badge) return;
+    if(!st){ badge.className='badge b-idle'; badge.textContent='离线';
+             pos.textContent='--'; task.textContent='连不上节点'; return; }
+    const t=st.task, s=t?t.state:'';
+    let cls='b-idle', txt=st.ready?'就绪':'未就绪';
+    if(st.flipped){ cls='b-bad'; txt='已翻倒'; }
+    else if(s==='executing'||s==='planning'||s==='stopping'){ cls='b-run'; txt=NAMES[s]||s; }
+    else if(s==='queued'){ cls='b-warn';
+      txt='排队等'+((t.queued_for||[]).join('、')||'其他平台'); }
+    else if(s==='succeeded'){ cls='b-ok'; txt='已到达'; }
+    else if(s==='failed'||s==='rejected'){ cls='b-bad'; txt=NAMES[s]||s; }
+    else if(!st.ready){ cls='b-warn'; txt='未就绪'; }
+    badge.className='badge '+cls; badge.textContent=txt;
+    pos.textContent=st.pose?`${st.pose[0].toFixed(1)}, ${st.pose[1].toFixed(1)}${st.kind==='dog'?'':' @'+st.pose[2].toFixed(1)}`:'--';
+    task.textContent=t?`${NAMES[s]||s}${t.reason?' · '+readableReason(t.reason):''}`:(st.ready_reason?readableReason(st.ready_reason):'空闲');
+  });
+}
+
+function renderPanel(){
+  const st=STATE[SEL]; if(!st) return;
+  const t=st.task, isDog=st.kind==='dog';
+  document.getElementById('pPlatform').textContent = isDog?'Go2 机器狗':'x500 无人机';
+  document.getElementById('pPose').textContent = st.pose?st.pose.slice(0,3).map(v=>v.toFixed(2)).join(', ')+' m':'—';
+  document.getElementById('pGoal').textContent = t?t.target.map(v=>v.toFixed(2)).join(', ')+' m':'—';
+  document.getElementById('pState').textContent = t?(NAMES[t.state]||t.state):'空闲';
+  document.getElementById('pLength').textContent = t&&t.length_m!=null?t.length_m.toFixed(1)+' m':'—';
+  let dist='—';
+  if(st.pose&&t){
+    const n=isDog?2:3;
+    let s=0; for(let i=0;i<n;i++){ const d=t.target[i]-st.pose[i]; s+=d*d; }
+    dist=Math.sqrt(s).toFixed(2)+' m（直线）';
+  }
+  document.getElementById('pDistance').textContent=dist;
+  document.getElementById('pError').textContent = (t&&t.state==='succeeded'&&t.error_m!=null)?t.error_m.toFixed(3)+' m':'—';
+  document.getElementById('pTaskId').textContent = t?t.id.slice(0,12):'—';
+  const msg = localError || (t?(t.state==='succeeded'?'已到达目标并完成停止确认。':readableReason(t.reason)):'') || readableReason(st.ready_reason) || '';
+  document.getElementById('message').textContent = msg;
+  const hist=(st.history||[]).slice(-8).reverse();
+  document.getElementById('history').replaceChildren(...hist.map(h=>{
+    const li=document.createElement('li');
+    const n=isDog?2:3;
+    li.textContent=`${NAMES[h.state]||h.state} · (${(h.target||[]).slice(0,n).map(v=>v.toFixed(2)).join(', ')})`+
+      (h.state==='succeeded'&&h.error_m!=null?' · '+h.error_m.toFixed(3)+' m':'');
+    return li;
+  }));
+  document.getElementById('version').textContent =
+    `地图来源：Gazebo 静态碰撞几何 · frame: map · 分辨率 ${(st.map_metadata&&st.map_metadata.cell_m)||0.3} m · `+
+    `导航版本 SHA256 ${(st.map_id||'').slice(0,16)}…`;
+
+  const busy=t&&!TERMINAL(t.state);
+  document.getElementById('btnPreview').disabled = !st.ready;
+  document.getElementById('btnGo').disabled = !st.ready || !t || t.state!=='preview';
+  document.getElementById('btnCancel').disabled = !busy;
+  document.getElementById('btnLand').disabled = !st.ready;
+  if(t&&t.id!==lastTaskId){ lastTaskId=t.id; }
+}
+
+function renderProfile(){
+  const st=STATE[SEL], t=st&&st.task;
+  const W=profCanvas.clientWidth, H=profCanvas.clientHeight;
+  pctx.fillStyle='#f7fafc'; pctx.fillRect(0,0,W,H);
+  pctx.font='11px system-ui'; pctx.fillStyle='#63788b';
+  if(!t||!t.path||t.path.length<2){ pctx.fillText('还没有航路。点击地图预览后显示高度曲线。',40,H/2); return; }
+  let total=0; const cum=[0];
+  for(let i=1;i<t.path.length;i++){
+    const a=t.path[i-1], b=t.path[i];
+    total+=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]); cum.push(total);
+  }
+  const maxZ=Math.max(9, ...t.path.map(p=>p[2]));
+  const X=d=>45+(W-65)*(total?d/total:0);
+  const Y=z=>H-22-(H-46)*(z/maxZ);
+  for(let z=0;z<=maxZ;z+=2){
+    pctx.strokeStyle='#dce5eb'; pctx.beginPath(); pctx.moveTo(45,Y(z)); pctx.lineTo(W-20,Y(z)); pctx.stroke();
+    pctx.fillStyle='#7a8d9c'; pctx.fillText(z+' m',5,Y(z)+4);
+  }
+  pctx.beginPath();
+  t.path.forEach((p,i)=>{ i?pctx.lineTo(X(cum[i]),Y(p[2])):pctx.moveTo(X(cum[i]),Y(p[2])); });
+  pctx.strokeStyle='#007b9a'; pctx.lineWidth=2.5; pctx.stroke();
+  if(st.pose){
+    pctx.fillStyle='#58a38c';
+    pctx.beginPath(); pctx.arc(X(0),Y(st.pose[2]),4,0,7); pctx.fill();
+  }
+  pctx.fillStyle='#63788b'; pctx.fillText('0 m',45,H-6); pctx.fillText(total.toFixed(1)+' m',W-90,H-6);
+}
+
+// ---------------- 交互 ----------------
+function onMapClick(ev){
+  const m=MAPS[curKey()]||MAPID; if(!m) return;
+  const r=canvas.getBoundingClientRect();
+  const [wx,wy]=s2w(ev.clientX-r.left,ev.clientY-r.top,m);
+  const ox0=m.origin[0], oy0=m.origin[1];
+  const ox1=ox0+m.width*m.cell, oy1=oy0+m.height*m.cell;
+  if(wx<ox0||wx>ox1||wy<oy0||wy>oy1){
+    toast(`超出地图范围：可点 x ${ox0.toFixed(1)}…${ox1.toFixed(1)}，y ${oy0.toFixed(1)}…${oy1.toFixed(1)}`,'bad');
+    return;
+  }
+  document.getElementById('gx').value=wx.toFixed(2);
+  document.getElementById('gy').value=wy.toFixed(2);
+  preview(wx,wy);
+}
+
+async function preview(x,y){
+  const c=REG.platforms[SEL], st=STATE[SEL];
+  const isDog=c.kind==='dog';
+  const body={x, y, frame:'map', map_id:(MAPID&&MAPID.map_id)||undefined, execute:false};
+  if(!isDog) body.z=+document.getElementById('gz').value;
+  localError='';
+  try{ await jpost(base(c.port)+'/api/goal', body); }
+  catch(e){ localError=e.message; toast('预览失败：'+e.message,'bad'); }
+  await refresh();
+}
+
+document.getElementById('mapWrap').addEventListener('click', onMapClick);
+document.getElementById('mapWrap').addEventListener('mousemove', ev=>{
+  const m=MAPS[curKey()]||MAPID; if(!m||!m.cells) return;
+  const r=canvas.getBoundingClientRect();
+  const [wx,wy]=s2w(ev.clientX-r.left,ev.clientY-r.top,m);
+  const ix=Math.floor((wx-m.origin[0])/m.cell), iy=Math.floor((wy-m.origin[1])/m.cell);
+  let reason='地图外';
+  if(ix>=0&&ix<m.width&&iy>=0&&iy<m.height){
+    const v=m.cells[iy*m.width+ix];
+    reason=(m.legend&&m.legend[String(v)])||'未知';
+  }
+  document.getElementById('cursor').textContent=`x ${wx.toFixed(2)} m  y ${wy.toFixed(2)} m · ${reason}`;
+});
+
+document.getElementById('inflate').onchange=()=>{ baseCanvas=null; baseKey=null; render(); };
+document.getElementById('viewZ').oninput=e=>{
+  document.getElementById('viewZLab').textContent=(+e.target.value).toFixed(1)+' m';
+};
+document.getElementById('sliceApply').onclick=async()=>{ await loadMap(); render(); };
+document.getElementById('targetSlice').onclick=async()=>{
+  const z=+document.getElementById('gz').value;
+  document.getElementById('viewZ').value=z;
+  document.getElementById('viewZLab').textContent=z.toFixed(1)+' m';
+  await loadMap(); render();
+};
+document.getElementById('btnPreview').onclick=()=>preview(
+  +document.getElementById('gx').value, +document.getElementById('gy').value);
+document.getElementById('btnGo').onclick=async()=>{
+  const st=STATE[SEL]; if(!st||!st.task) return;
+  try{ await jpost(base(REG.platforms[SEL].port)+'/api/execute',{task_id:st.task.id}); localError=''; }
+  catch(e){ localError=e.message; toast('开始导航失败：'+e.message,'bad'); }
+  await refresh();
+};
+document.getElementById('btnCancel').onclick=async()=>{
+  const st=STATE[SEL]; if(!st||!st.task) return;
+  try{ await jpost(base(REG.platforms[SEL].port)+'/api/cancel',{task_id:st.task.id}); localError=''; }
+  catch(e){ localError=e.message; toast('取消失败：'+e.message,'bad'); }
+  await refresh();
+};
+document.getElementById('btnCenter').onclick=()=>{
+  const m=MAPS[curKey()]||MAPID; if(!m) return;
+  const st=STATE[SEL];
+  view.k=Math.min(canvas.clientWidth,canvas.clientHeight)/(Math.max(m.width,m.height)*m.cell)*1.6;
+  if(st&&st.pose){
+    const [px,py]=w2s(st.pose[0],st.pose[1],m);
+    view.panX+=canvas.clientWidth/2-px; view.panY-=canvas.clientHeight/2-py;
+  }
+  render();
+};
+document.getElementById('btnLand').onclick=async()=>{
+  try{ await jpost(base(REG.platforms[SEL].port)+'/api/land',{}); localError=''; }
+  catch(e){ localError=e.message; toast('降落失败：'+e.message,'bad'); }
+  await refresh();
+};
+document.getElementById('estopAll').onclick=async()=>{
+  await Promise.all(Object.keys(REG.platforms).map(async n=>{
+    try{ await jpost(base(REG.platforms[n].port)+'/api/estop',{}); }catch(e){}
+  }));
+  toast('已向全部平台发送急停','ok');
+  await refresh();
+};
+window.addEventListener('resize', resize);
+boot();
+</script>
+</body>
+</html>

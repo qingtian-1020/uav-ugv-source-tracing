@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>plume_bringup</name>
+  <version>0.1.0</version>
+  <description>
+    Bring-up for the 100 m x 100 m chemical plant leak-source-term simulation:
+    spawns the Gazebo Harmonic world, spawns the B2 quadruped, bridges the gz
+    topics into ROS 2, starts the GADEN player for the two-gas plume and runs
+    the multi-species plume sensor node.
+  </description>
+
+  <maintainer email="none@example.com">uav_dog_plume</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>gaden_msgs</exec_depend>
+  <exec_depend>gaden_player</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

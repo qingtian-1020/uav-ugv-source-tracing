@@ -1,0 +1,519 @@
+# click_nav_v8.rviz -- 三平台同屏（Go2 + uav1 + uav2）
+#
+# 打开方式
+#   ros2 launch click_nav_v8 click_nav_sim.launch.py rviz:=true
+#   或手动：rviz2 -d <click_nav_v8 share>/rviz/click_nav_v8.rviz
+#
+# 这个配置里每一层都对应一个真实话题，没有占位：
+#   /b2/robot_description     robot_state_publisher 发的 URDF（transient_local）
+#   /b2/joint_states          visual_bridge 发的 12 个关节站姿
+#   /b2/click_nav/path        click_nav_node 发的规划路径
+#   /b2/trail                 visual_bridge 发的历史轨迹
+#   /click_nav/static_map     0.3 m 栅格压成的 OccupancyGrid
+#   /click_nav/targets        目标环 + 状态文字
+#   /<平台>/sensor_marker     sensor_suite 发的传感器球 + 读数
+#
+# TF 约定：map -> b2/base / uav1/base_link / uav2/base_link
+#   RobotModel 的 "TF Prefix" 必须写 "b2/" 这种带斜杠的形式；
+#   写 "b2" 会被拼成 "b2trunk"，模型直接消失。
+Panels:
+  - Class: rviz_common/Displays
+    Help Height: 0
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /Map1
+      Splitter Ratio: 0.42
+    Tree Height: 520
+  - Class: rviz_common/Views
+    Expanded:
+      - /Current View1
+    Name: Views
+    Splitter Ratio: 0.5
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Enabled: true
+      Name: Grid
+      Normal Cell Count: 0
+      Offset:
+        X: 50
+        Y: 50
+        Z: 0
+      Plane: XY
+      Plane Cell Count: 21
+      Reference Frame: map
+      Value: true
+      Cell Size: 10
+      Color: 90; 90; 100
+      Alpha: 0.35
+
+    - Class: rviz_default_plugins/TF
+      Enabled: false
+      Frame Timeout: 15
+      Frames:
+        All Enabled: false
+        map:
+          Value: true
+      Marker Scale: 2
+      Name: TF
+      Show Arrows: false
+      Show Axes: true
+      Show Names: true
+      Value: false
+
+    - Class: rviz_default_plugins/Map
+      Enabled: true
+      Name: StaticMap(0.3m)
+      Alpha: 0.62
+      Color Scheme: map
+      Draw Behind: true
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /click_nav/static_map
+      Update Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /click_nav/static_map_updates
+      Value: true
+
+    # ---------------- 三维厂房（和 Gazebo 同一份几何） ----------------
+    # 数据来自 worlds/v8_geometry.json，由 world_buildings 节点逐 prim 发 Marker。
+    # 和上面那张 StaticMap 的区别：StaticMap 是 0.3 m 栅格压出来的俯视色块，
+    # 只能看"能不能走"；这个是真正的三维实体，能看高度、能看到墙和屋顶。
+    # 觉得挡视线就把 Enabled 取消勾选，或把 Alpha 调低当玻璃房用。
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Buildings(3D)
+      Namespaces: {}
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /click_nav/buildings
+      Value: true
+
+    # ---------------- 气体扩散云团 ----------------
+    # 三源高斯烟羽逐层体素：H2S 红 / NH3 蓝 / SO2 绿，浓度越高越不透明。
+    # 云团会随时间轻微脉动（源强抖动），不是一张静止的图。
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Plume(3D)
+      Namespaces: {}
+      Topic:
+        Depth: 3
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /plume/viz
+      Value: true
+
+    # ---------------- 三个真实模型 ----------------
+    - Class: rviz_default_plugins/RobotModel
+      Enabled: true
+      Name: Go2
+      Alpha: 1
+      Collision Enabled: false
+      Description File: ""
+      Description Source: Topic
+      Description Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /b2/robot_description
+      Mass Properties:
+        Inertia: false
+        Mass: false
+      TF Prefix: b2
+      Update Interval: 0
+      Value: true
+      Visual Enabled: true
+
+    - Class: rviz_default_plugins/RobotModel
+      Enabled: true
+      Name: UAV_A
+      Alpha: 1
+      Collision Enabled: false
+      Description File: ""
+      Description Source: Topic
+      Description Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /uav1/robot_description
+      Mass Properties:
+        Inertia: false
+        Mass: false
+      TF Prefix: uav1
+      Update Interval: 0
+      Value: true
+      Visual Enabled: true
+
+    - Class: rviz_default_plugins/RobotModel
+      Enabled: true
+      Name: UAV_B
+      Alpha: 1
+      Collision Enabled: false
+      Description File: ""
+      Description Source: Topic
+      Description Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /uav2/robot_description
+      Mass Properties:
+        Inertia: false
+        Mass: false
+      TF Prefix: uav2
+      Update Interval: 0
+      Value: true
+      Visual Enabled: true
+
+    # ---------------- 规划路径（每条一段，颜色与平台一致） ----------------
+    - Class: rviz_default_plugins/Path
+      Enabled: true
+      Name: Path_b2
+      Alpha: 1
+      Buffer Length: 1
+      Color: 46; 125; 50
+      Head Diameter: 0.16
+      Line Style: Billboards
+      Line Width: 0.07
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0.05
+      Pose Style: None
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /b2/click_nav/path
+      Value: true
+
+    - Class: rviz_default_plugins/Path
+      Enabled: true
+      Name: Path_uav1
+      Alpha: 1
+      Buffer Length: 1
+      Color: 21; 101; 192
+      Head Diameter: 0.16
+      Line Style: Billboards
+      Line Width: 0.07
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Pose Style: None
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /uav1/click_nav/path
+      Value: true
+
+    - Class: rviz_default_plugins/Path
+      Enabled: true
+      Name: Path_uav2
+      Alpha: 1
+      Buffer Length: 1
+      Color: 106; 27; 154
+      Head Diameter: 0.16
+      Line Style: Billboards
+      Line Width: 0.07
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Pose Style: None
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /uav2/click_nav/path
+      Value: true
+
+    # ---------------- 历史轨迹（走过后留下） ----------------
+    - Class: rviz_default_plugins/Path
+      Enabled: true
+      Name: Trail_b2
+      Alpha: 0.85
+      Buffer Length: 1
+      Color: 129; 199; 132
+      Head Diameter: 0.1
+      Line Style: Lines
+      Line Width: 0.045
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0.02
+      Pose Style: None
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /b2/trail
+      Value: true
+
+    - Class: rviz_default_plugins/Path
+      Enabled: true
+      Name: Trail_uav1
+      Alpha: 0.85
+      Buffer Length: 1
+      Color: 144; 202; 249
+      Head Diameter: 0.1
+      Line Style: Lines
+      Line Width: 0.045
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Pose Style: None
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /uav1/trail
+      Value: true
+
+    - Class: rviz_default_plugins/Path
+      Enabled: true
+      Name: Trail_uav2
+      Alpha: 0.85
+      Buffer Length: 1
+      Color: 206; 147; 216
+      Head Diameter: 0.1
+      Line Style: Lines
+      Line Width: 0.045
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Pose Style: None
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /uav2/trail
+      Value: true
+
+    # ---------------- 目标环 + 状态 ----------------
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Targets
+      Namespaces: {}
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /click_nav/targets
+      Value: true
+
+    # ---------------- 位置指示柱（近景时取消勾选） ----------------
+    # 柱子/底盘环/名字标签按 100 m 俯瞰设计，切到 follow_* 近景会把机体盖住。
+    # 单独一条话题就是为了能一键关掉，不用动别的 display。
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Locator
+      Namespaces: {}
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /click_nav/locator
+      Value: true
+
+    # ---------------- 传感器读数球 ----------------
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Sensor_b2
+      Namespaces: {}
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /b2/sensor_marker
+      Value: true
+
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Sensor_uav1
+      Namespaces: {}
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /uav1/sensor_marker
+      Value: true
+
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Sensor_uav2
+      Namespaces: {}
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /uav2/sensor_marker
+      Value: true
+
+  Enabled: true
+  Global Options:
+    Background Color: 28; 32; 38
+    Fixed Frame: map
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+      Hide Inactive Objects: true
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+      Line color: 128; 128; 0
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic:
+        Value: /initialpose
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Value: /uav1/goal_pose
+    - Class: rviz_default_plugins/PublishPoint
+      Single click: true
+      Topic:
+        Value: /uav1/clicked_point
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      # 95 m 视距 + 俯角 0.80 rad（约 46°）：厂区在画面里居中且够大，
+      # 又能看出建筑高度和烟羽分层。
+      Distance: 95
+      Enable Stereo Rendering:
+        Stereo Eye Separation: 0.06
+        Stereo Focal Distance: 1
+        Swap Stereo Eyes: false
+        Value: false
+      Focal Point:
+        X: 50
+        Y: 48
+        Z: 3
+      Focal Shape Fixed Size: true
+      Focal Shape Size: 0.6
+      Invert Z Axis: false
+      Name: Current View
+      Near Clip Distance: 0.05
+      Pitch: 0.80
+      Target Frame: <Fixed Frame>
+      Value: Orbit (rviz)
+      Yaw: 0
+    Saved:
+      follow_b2:
+        Class: rviz_default_plugins/Orbit
+        Distance: 4
+        Enable Stereo Rendering:
+          Stereo Eye Separation: 0.06
+          Stereo Focal Distance: 1
+          Swap Stereo Eyes: false
+          Value: false
+        Focal Point:
+          X: 0
+          Y: 0
+          Z: 0.4
+        Focal Shape Fixed Size: true
+        Focal Shape Size: 0.5
+        Invert Z Axis: false
+        Name: follow_b2
+        Near Clip Distance: 0.02
+        Pitch: 0.38
+        Target Frame: b2/base
+        Value: Orbit (rviz)
+        Yaw: 3.6
+      follow_uav1:
+        Class: rviz_default_plugins/Orbit
+        Distance: 5
+        Enable Stereo Rendering:
+          Stereo Eye Separation: 0.06
+          Stereo Focal Distance: 1
+          Swap Stereo Eyes: false
+          Value: false
+        Focal Point:
+          X: 0
+          Y: 0
+          Z: 0
+        Focal Shape Fixed Size: true
+        Focal Shape Size: 0.5
+        Invert Z Axis: false
+        Name: follow_uav1
+        Near Clip Distance: 0.02
+        Pitch: 0.30
+        Target Frame: uav1/base_link
+        Value: Orbit (rviz)
+        Yaw: 3.14
+      follow_uav2:
+        Class: rviz_default_plugins/Orbit
+        Distance: 5
+        Enable Stereo Rendering:
+          Stereo Eye Separation: 0.06
+          Stereo Focal Distance: 1
+          Swap Stereo Eyes: false
+          Value: false
+        Focal Point:
+          X: 0
+          Y: 0
+          Z: 0
+        Focal Shape Fixed Size: true
+        Focal Shape Size: 0.5
+        Invert Z Axis: false
+        Name: follow_uav2
+        Near Clip Distance: 0.02
+        Pitch: 0.30
+        Target Frame: uav2/base_link
+        Value: Orbit (rviz)
+        Yaw: 3.14
+      top_down:
+        Class: rviz_default_plugins/TopDownOrtho
+        # Angle 0 = 北朝上，和网页地图、Gazebo 世界的 +Y 方向完全一致，
+        # 是判断「三张图方向对不对」最快的视角。
+        Angle: 0
+        Name: top_down
+        Near Clip Distance: 0.01
+        # Scale 是 px/m：厂区 100 m，视口约 900 px 高，8 px/m = 800 px 刚好装下。
+        # 之前是 14 px/m 且中心在原点 (0,0)，只能看到厂区西南角外的一片空地。
+        Scale: 8
+        Target Frame: <Fixed Frame>
+        Value: TopDownOrtho (rviz)
+        X: 50
+        Y: 50
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 1000
+  Hide Left Dock: false
+  Hide Right Dock: false
+  Views:
+    collapsed: true
+  Width: 1680
+  X: 60
+  Y: 40
