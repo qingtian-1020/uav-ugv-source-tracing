@@ -122,7 +122,7 @@ GZ_GL_MODE=llvmpipe   # GPU 被占或驱动异常时保命
 
 **许可证边界，三条要说清：**
 
-1. **本工程代码不会被 GPL 浗染**：本工程节点与 GADEN 只通过 ROS 2 话题/服务交互，
+1. **本工程代码不会被 GPL 传染**：本工程节点与 GADEN 只通过 ROS 2 话题/服务交互，
    各自独立进程，属于文件级聚合，不静态链接。
 2. **GADEN 编出来的二进制是 GPL-3.0**：`gaden_common` 把 `gaden_core` 作为源码 `add_subdirectory` 并链接，
    所以 `gaden_player` 等可执行文件整体按 GPL-3.0 分发。要把编译好的镜像/二进制给别人，
