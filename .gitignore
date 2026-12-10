@@ -2,13 +2,13 @@
 # uav_dog_plume —— 团队发布用 .gitignore（2026-12-10 定稿）
 #
 # 目标：团队 Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic 装好后，
-#       clone → bash scripts/fetch_gaden_core.sh → colcon build 就能跑，
+#       clone → colcon build 就能跑，
 #       不需要编 CFD、不需要编 PX4。
 #
 # 四层取舍：
 #   1) 跑得起来必需的 → 进仓（源码 / world / 地图 / GADEN 预计算羽流 / PX4 运行时）
 #   2) 体积大且能用命令重建的 → 不进（build、OpenFOAM 算例、ParaView 序列）
-#   3) copyleft 的第三方算法代码 → 不进仓，用 scripts/fetch_gaden_core.sh 现取
+#   3) copyleft 的第三方算法代码 → 随仓分发（GADEN LGPL-3.0 / gaden_core GPL-3.0），许可证原文保留
 #   4) 一次性产物 → 不进（探针脚本、备份、截图、帧转储）
 # ============================================================
 
@@ -49,18 +49,13 @@ third_party/gaden/test_env/
 # gaden_gui 已在 gaden_common/CMakeLists.txt 里注释掉（gui.cmake 会联网拉 imgui）
 third_party/gaden/gaden_common/third_party/gaden_gui/
 
-# ---------- gaden_core：GPL-3.0，不随仓库分发（用户决定 2026-12-10）----------
-# 上游 https://github.com/MAPIRlab/gaden_core.git @ 1a20e35（GPL-3.0）
-# 它是 GADEN 的扩散算法内核（MAPIRlab 论文实现的烟丝模型），强著佐权。
-# 决定：算法后续自研，不把这段 GPL 代码放进公开仓库。
-#
-# 代价必须知道：gaden_common/CMakeLists.txt:12 是 add_subdirectory(third_party/gaden_core)，
-# 缺了它 gaden_common 直接 configure 失败，连带 gaden_player / gaden_environment /
-# gaden_filament_simulator / gaden_preprocessing 全部编不出来 —— 也就是没有 /odor_value。
-# 所以团队 clone 后第一步必须跑：
-#     bash scripts/fetch_gaden_core.sh
-# 脚本按上面锁定的 commit 拉取，并把 4 个嵌套子模块的 git@ 改写成 https://。
-third_party/gaden/gaden_common/third_party/gaden_core/
+# ---------- gaden_core：GPL-3.0，随仓库分发（2026-12-10 修正）----------
+# 上游 https://github.com/MAPIRlab/gaden_core.git @ 1a20e35（GPL-3.0，LICENSE 原文随目录保留）
+# 它是 GADEN 的扩散算法内核（MAPIRlab 论文实现的烟丝模型），不是第三方溯源算法；
+# 没有它 gaden_common/CMakeLists.txt:12 的 add_subdirectory 直接失败，
+# gaden_player / gaden_environment / gaden_preprocessing 全线编不出来 —— 也就没有 /odor_value。
+# 因此随仓分发；4 个嵌套子模块（DDA / compute / yaml-cpp / glm）已去掉 .git 指针、按普通文件入仓。
+# 许可证边界见 README「许可证」一节：本工程代码 Apache-2.0，这两个目录各自沿用上游许可证。
 
 # gaden_ws/src 只是 9 个指向 third_party/gaden 的软链，要保留（纯文本）
 !gaden_ws/src/
