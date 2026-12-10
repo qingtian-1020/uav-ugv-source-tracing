@@ -44,6 +44,17 @@ cd gaden_ws && colcon build --symlink-install && cd ..
 cd ros2_ws && colcon build --symlink-install && cd ..
 ```
 
+> **① 卡住怎么办**：GitHub 在国内经常 TLS 中断。三条出路，任选一条——
+> `export https_proxy=http://127.0.0.1:7890` 后重跑；
+> 或 `GADEN_CORE_URL=https://<镜像>/gaden_core.git bash scripts/fetch_gaden_core.sh`；
+> 或在能上网的机器上 clone 好，把整个目录拷到
+> `third_party/gaden/gaden_common/third_party/gaden_core`。
+> 脚本检测到已有内容会直接跳过。
+>
+> **不装它会怎样**：`gaden_common` 的 `add_subdirectory` 失败，连带
+> `gaden_player` / `gaden_environment` / `gaden_filament_simulator` /
+> `gaden_preprocessing` 全编不出来，`/odor_value` 不存在，也就没有羽流。
+
 ## 3. 启动
 
 ```bash
