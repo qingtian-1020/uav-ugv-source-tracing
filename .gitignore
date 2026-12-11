@@ -105,8 +105,9 @@ worlds/_bak_*/
 *.bak.*
 
 # ---------- worlds：只推 v4 / v8 系列 ----------
-# v2/v3/v5/v6/v7/v9/v10/v11 是历史迭代（v5 被旧探针脚本引用、v10/v11 是
-# map_build 的示例路径），全链路用不到。用户明确要求只推 v4 + v8。
+# v2/v3/v5/v6/v7/v9/v10/v11 是历史迭代（v5 被旧探针脚本引用），全链路用不到。
+# 用户明确要求只推 v4 + v8。map_build / mapctl 的 docstring 示例已从 v10 改为 v8，
+# 避免照抄示例时报"文件不存在"。
 worlds/*.world
 !worlds/chemical_plant_v4.world
 !worlds/chemical_plant_v4_gz.world

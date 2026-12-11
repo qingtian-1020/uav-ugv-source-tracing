@@ -41,6 +41,19 @@ cd gaden_ws && colcon build --symlink-install && cd ..
 cd ros2_ws && colcon build --symlink-install && cd ..
 ```
 
+> **clone 到别的目录时，必须设 `UAV_DOG_BASE`。**
+> 代码里有 7 个文件、11 处兜底默认值写的是 `os.path.expanduser("~/uav_dog_plume")`，
+> 而本仓库目录名是 `uav-ugv-source-tracing` —— 两者不一致时，launch 会去一个
+> **不存在**的目录找 world / 模型 / 羽流。在仓库根目录执行一次：
+>
+> ```bash
+> echo "export UAV_DOG_BASE=$PWD" >> ~/.bashrc && export UAV_DOG_BASE=$PWD
+> ```
+>
+> 读这个变量的地方：`click_nav_sim.launch.py`（5 处，含 RViz 的 mesh 路径注入）、
+> `world_prep.py`、`world_buildings.py`、`plume_viz.py`、`plume_bringup/launch/` 三个 launch。
+> 若旧机器上还留着另一份同名仓库，不设它就会**静默借用旧仓库**，日志一切正常 —— 非常难查。
+
 > **gaden_core 是什么**：GADEN 的扩散算法内核（MAPIRlab 论文里那套烟丝/丝状体模型的 C++ 实现，
 > GPL-3.0），不是第三方溯源算法。`gaden_common/CMakeLists.txt` 第 12 行 `add_subdirectory` 直接引用它，
 > 缺了它 `gaden_player` / `gaden_environment` / `gaden_preprocessing` 全编不出来，`/odor_value` 也就不存在。
@@ -131,8 +144,43 @@ GZ_GL_MODE=llvmpipe   # GPU 被占或驱动异常时保命
 
 ## 7. 已知问题
 
-- 机器狗 180° 原地掉头时倾角峰值可达 28°–44°，会翻倒；翻倒后无法自救，只能重启。
-- 部分空壳建筑内部在静态地图里被标为 free，无人机会飞进去自锁。
-- `DEVIATION_LIMIT 0.60` 偏紧，跨栏航段可能中途中止。
+以下是**当前确实存在的边界**（设计取舍，不是待修 bug）：
+
+- **狗在 Gazebo 里始终 trot**，对角腿必然卸载，所以「静止」的判据是
+  *至少三足 ≥ 6 N*（`FOOT_LOAD_MIN_FEET = 3`），不是四足全载荷。
+  用上游的四足判据会站死（实测 135 s 只转 133°）。
+- **仿真专用适配，已刻意保留**：`SUPPORT_TIMEOUT_S = 8.0`、`SETTLE_TIMEOUT_S = 8.0`、
+  狗 `yaw_speed = 0.18` rad/s。上游面向真机，这三处是 Sim-to-Real 的保守化处理；
+  实测两个超时出口零触发。
+- **`DEVIATION_LIMIT = 0.60` 只在离终点 1.0 m 以外生效**（`deviation_guard_applies()`）。
+  理论上严重绕偏会被中止；v4 / v8 各 4 次掉头实测均未触发，先按原值保留。
+- **空闲约 3 分钟狗会自己躺倒**（roll ≈ 3.13 rad），之后目标一律 409 拒绝。
+  用 `_tests/dog_uturn/reset_all.sh`（v4）/ `reset_all_v8.sh`（v8）就地复位（gz `set_pose`），
+  不需要重启场景。
+
+**已修复、不要再当作已知问题**：
+
+| 旧问题 | 现状 |
+|---|---|
+| 狗 180° 掉头倾角 28°–44° 翻倒 | 三足载荷判据 + 1.2 s 速度窗口。v4 / v8 各 4/4 成功（61.5/69.7/67.0/79.5 s 与 65.6/55.6/72.9/61.0 s），倾角峰值 4.2–13.7°，连续超 17° 为 0 s |
+| 空壳建筑室内误标 free | `map_connect.py`（腐蚀→从外部种子泛洪→膨胀回填）。v4 / v8 两图均已启用，A 楼南墙 6 m 门洞能被泛洪走进去，室内保持 free |
+| `DEVIATION_LIMIT 0.60` 偏紧导致中止 | 见上：两场景 4/4 实测零触发 |
+
+## 8. 复现验证（clean-room）
+
+在**全新用户账号**（HOME 与开发机完全无关、无任何本地缓存）下，从本仓重新 clone、
+重新编译，用来证明系统不依赖作者本机的残留状态。实测结果：
+
+| 检查 | 结果 |
+|---|---|
+| HEAD / 跟踪文件数 | `98ac55a` / 4266 |
+| 软链 118 个：绝对路径 / 断链 | 0 / 0 |
+| GADEN `config.yaml` 引用的障碍 + 风场 | 20 条，缺失 0 |
+| `gaden_ws` 构建 | 10 包，0 失败 |
+| `ros2_ws` 构建 | 9 包，0 失败 |
+| 场景启动 + 网关 | `/` HTTP 200，`/api/registry` 返回 b2 / uav1 / uav2 与 v4 地图 |
+
+> 边界说明：`/opt/ros/jazzy`、`/usr/bin/gz` 与 apt 包是机器级共享的，这次没有验证
+> 「全新系统」——只验证了「全新用户 + 全新 clone」。二者不是一回事。
 
 欢迎提 Issue。

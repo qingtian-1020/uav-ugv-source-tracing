@@ -4,8 +4,10 @@
 
     # 从几何重建一张候选（任意 world 都行，--auto-frame 自动反推栅格范围）
     python3 -m click_nav_v8.mapctl build --scene v8
-    python3 -m click_nav_v8.mapctl build --scene v10 \
-        --world worlds/chemical_plant_v10.world --geometry worlds/v10_geometry.json --auto-frame
+    python3 -m click_nav_v8.mapctl build --scene v8 \
+        --world worlds/chemical_plant_v8.world --geometry worlds/v8_geometry.json --auto-frame
+    # 换别的 world 也照此写；仓里只保留 v4 / v8 两套几何，
+    # 其它版本号（v5/v9/v10/v11…）是开发期迭代，未入库，照着写会报文件不存在。
 
     # 上游搬来的二进制图（不能重算，只能补证明）
     python3 -m click_nav_v8.mapctl adopt --scene v4 \

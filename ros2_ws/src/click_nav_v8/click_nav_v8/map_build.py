@@ -6,8 +6,9 @@
 只够服务一张图。本文件把它们全部变成参数，并提供 --auto-frame 从碰撞体
 包围盒反推栅格范围，于是"换一张 world 建一张图"变成一条命令的事：
 
-    python3 -m click_nav_v8.mapctl build --scene v10 \
-        --world worlds/chemical_plant_v10.world --geometry worlds/v10_geometry.json
+    python3 -m click_nav_v8.mapctl build --scene v8 \
+        --world worlds/chemical_plant_v8.world --geometry worlds/v8_geometry.json
+    # v4 同理；仓里只有 v4 / v8 两套 world 与 geometry（其余版本号未入库）。
 
 几何数学与原 build_static_map.py 逐行一致（体素与形状"有交"而非"中心在内"，
 z 方向按地面通行带裁剪），因此对 v8 重建出来的 bin 与原文件逐字节相同 ——
