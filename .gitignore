@@ -194,3 +194,7 @@ _tests/__pycache__/
 
 # 诊断/探针工作区（复现脚本已收进 _tests/dog_uturn/）
 /_probe/
+
+# ---------- 给 AI 助手的项目说明书：本地保留，不入仓 ----------
+# AGENTS.md 是写给人读的开发约定，不属于交付内容；加进忽略避免 git add -A 误带。
+AGENTS.md
