@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """check_wind_csv.py - sanity check the GADEN wind CSV at physically meaningful points."""
+import os
 import sys
 import numpy as np
 
-PATH = sys.argv[1] if len(sys.argv) > 1 else "/home/cdb/uav_dog_plume/cfd/wind_at_cell_centers.csv"
+# 默认查 v4 的风场（100x80）。v8 用 -- 参数传 cfd/wind_v8_at_cell_centers.csv。
+# 旧的无场景后缀 wind_at_cell_centers.csv 已从仓库移除：它只服务早已失效的
+# plant_100m 链路（cfd/site_100m 不存在），留着 16 MB 没人读。
+PATH = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "cfd", "wind_v4_at_cell_centers.csv")
 
 POINTS = [
     # label,                       x,    y,   z

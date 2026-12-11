@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  x500_rviz.urdf -- PX4 x500 的纯可视化 URDF（由 scripts/make_rviz_urdf.py 生成）
+  x500_rviz.urdf — PX4 x500 的纯可视化 URDF（由 scripts/make_rviz_urdf.py 生成）
 
   用途：RViz 的 RobotModel display。gz 里跑的是 SDF，这份 URDF 不参与仿真。
   几何/位姿逐字照抄 ~/PX4-Autopilot/Tools/simulation/gz/models/x500_base/model.sdf，
@@ -13,26 +13,26 @@
   <link name="base_link">
     <visual name="body">
       <origin xyz="0 0 0.025" rpy="0 0 3.141592654"/>
-      <geometry><mesh filename="file:///home/cdb/uav_dog_plume/models/x500_base/meshes/NXP-HGD-CF.dae"/></geometry>
+      <geometry><mesh filename="package://click_nav_v8/meshes/x500_base/meshes/NXP-HGD-CF.dae"/></geometry>
     </visual>
     <visual name="motor_base_0">
       <origin xyz="0.174 0.174 0.032" rpy="0 0 -0.45"/>
-      <geometry><mesh filename="file:///home/cdb/uav_dog_plume/models/x500_base/meshes/5010Base.dae"/></geometry>
+      <geometry><mesh filename="package://click_nav_v8/meshes/x500_base/meshes/5010Base.dae"/></geometry>
       <material name="carbon"/>
     </visual>
     <visual name="motor_base_1">
       <origin xyz="-0.174 0.174 0.032" rpy="0 0 -0.45"/>
-      <geometry><mesh filename="file:///home/cdb/uav_dog_plume/models/x500_base/meshes/5010Base.dae"/></geometry>
+      <geometry><mesh filename="package://click_nav_v8/meshes/x500_base/meshes/5010Base.dae"/></geometry>
       <material name="carbon"/>
     </visual>
     <visual name="motor_base_2">
       <origin xyz="0.174 -0.174 0.032" rpy="0 0 -0.45"/>
-      <geometry><mesh filename="file:///home/cdb/uav_dog_plume/models/x500_base/meshes/5010Base.dae"/></geometry>
+      <geometry><mesh filename="package://click_nav_v8/meshes/x500_base/meshes/5010Base.dae"/></geometry>
       <material name="carbon"/>
     </visual>
     <visual name="motor_base_3">
       <origin xyz="-0.174 -0.174 0.032" rpy="0 0 -0.45"/>
-      <geometry><mesh filename="file:///home/cdb/uav_dog_plume/models/x500_base/meshes/5010Base.dae"/></geometry>
+      <geometry><mesh filename="package://click_nav_v8/meshes/x500_base/meshes/5010Base.dae"/></geometry>
       <material name="carbon"/>
     </visual>
   </link>
@@ -41,13 +41,13 @@
     <visual name="rotor_0_prop">
       <origin xyz="-0.022 -0.14638462 -0.016" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="file:///home/cdb/uav_dog_plume/models/x500_base/meshes/1345_prop_ccw.stl" scale="0.84615385 0.84615385 0.84615385"/>
+        <mesh filename="package://click_nav_v8/meshes/x500_base/meshes/1345_prop_ccw.stl" scale="0.84615385 0.84615385 0.84615385"/>
       </geometry>
       <material name="prop"/>
     </visual>
     <visual name="rotor_0_bell">
       <origin xyz="0 0 -0.032" rpy="0 0 0"/>
-      <geometry><mesh filename="file:///home/cdb/uav_dog_plume/models/x500_base/meshes/5010Bell.dae"/></geometry>
+      <geometry><mesh filename="package://click_nav_v8/meshes/x500_base/meshes/5010Bell.dae"/></geometry>
       <material name="carbon"/>
     </visual>
   </link>
@@ -62,13 +62,13 @@
     <visual name="rotor_1_prop">
       <origin xyz="-0.022 -0.14638462 -0.016" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="file:///home/cdb/uav_dog_plume/models/x500_base/meshes/1345_prop_ccw.stl" scale="0.84615385 0.84615385 0.84615385"/>
+        <mesh filename="package://click_nav_v8/meshes/x500_base/meshes/1345_prop_ccw.stl" scale="0.84615385 0.84615385 0.84615385"/>
       </geometry>
       <material name="prop"/>
     </visual>
     <visual name="rotor_1_bell">
       <origin xyz="0 0 -0.032" rpy="0 0 0"/>
-      <geometry><mesh filename="file:///home/cdb/uav_dog_plume/models/x500_base/meshes/5010Bell.dae"/></geometry>
+      <geometry><mesh filename="package://click_nav_v8/meshes/x500_base/meshes/5010Bell.dae"/></geometry>
       <material name="carbon"/>
     </visual>
   </link>
@@ -83,13 +83,13 @@
     <visual name="rotor_2_prop">
       <origin xyz="-0.022 -0.14638462 -0.016" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="file:///home/cdb/uav_dog_plume/models/x500_base/meshes/1345_prop_cw.stl" scale="0.84615385 0.84615385 0.84615385"/>
+        <mesh filename="package://click_nav_v8/meshes/x500_base/meshes/1345_prop_cw.stl" scale="0.84615385 0.84615385 0.84615385"/>
       </geometry>
       <material name="prop"/>
     </visual>
     <visual name="rotor_2_bell">
       <origin xyz="0 0 -0.032" rpy="0 0 0"/>
-      <geometry><mesh filename="file:///home/cdb/uav_dog_plume/models/x500_base/meshes/5010Bell.dae"/></geometry>
+      <geometry><mesh filename="package://click_nav_v8/meshes/x500_base/meshes/5010Bell.dae"/></geometry>
       <material name="carbon"/>
     </visual>
   </link>
@@ -104,13 +104,13 @@
     <visual name="rotor_3_prop">
       <origin xyz="-0.022 -0.14638462 -0.016" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="file:///home/cdb/uav_dog_plume/models/x500_base/meshes/1345_prop_cw.stl" scale="0.84615385 0.84615385 0.84615385"/>
+        <mesh filename="package://click_nav_v8/meshes/x500_base/meshes/1345_prop_cw.stl" scale="0.84615385 0.84615385 0.84615385"/>
       </geometry>
       <material name="prop"/>
     </visual>
     <visual name="rotor_3_bell">
       <origin xyz="0 0 -0.032" rpy="0 0 0"/>
-      <geometry><mesh filename="file:///home/cdb/uav_dog_plume/models/x500_base/meshes/5010Bell.dae"/></geometry>
+      <geometry><mesh filename="package://click_nav_v8/meshes/x500_base/meshes/5010Bell.dae"/></geometry>
       <material name="carbon"/>
     </visual>
   </link>

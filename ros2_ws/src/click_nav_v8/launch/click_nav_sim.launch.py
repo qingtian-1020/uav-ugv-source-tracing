@@ -563,6 +563,26 @@ def _make_px4(context):
     return nodes
 
 
+def _inject_mesh_root(urdf):
+    """把 URDF 里的 package://click_nav_v8/meshes/... 换成本机 file:// 绝对路径。
+
+    WHY 不在 URDF 里直接写 file:///home/<某人>/...：换一台机器、或者把仓库
+    clone 到别的目录，RViz 里机体就变成空白 —— 而且不报错，RobotModel 只是
+    没有网格，看起来像"模型加载失败"却查不到原因。
+
+    只对 x500 生效：狗的网格用 package://go2_description/meshes（真包，RViz
+    自己就能解析），只有 x500_base 没有对应的 ROS 包，才需要在运行时注入。
+    物理位置由 UAV_DOG_BASE/models 决定，与 gz 侧 model.sdf 用 model:// 同源。
+    """
+    base = os.environ.get("UAV_DOG_BASE", os.path.expanduser("~/uav_dog_plume"))
+    out = urdf.replace("package://click_nav_v8/meshes/",
+                       "file://" + os.path.join(base, "models") + "/")
+    if "file:///home/" in out:
+        print("[visuals][WARN] URDF 里仍有 /home/ 绝对路径，RViz 模型会缺网格",
+              file=sys.stderr)
+    return out
+
+
 def _make_visuals(context):
     """三个 robot_state_publisher：把 URDF 挂到各自的命名空间。
 
@@ -586,7 +606,7 @@ def _make_visuals(context):
         if not os.path.isfile(path):
             continue
         with open(path) as fh:
-            urdf = fh.read()
+            urdf = _inject_mesh_root(fh.read())
         nodes.append(Node(
             package="robot_state_publisher", executable="robot_state_publisher",
             namespace=name, name="robot_state_publisher",

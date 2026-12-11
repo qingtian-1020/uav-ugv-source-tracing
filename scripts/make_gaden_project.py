@@ -67,7 +67,12 @@ import sys
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TRI = os.path.join(BASE, "cfd", "site_100m", "constant", "triSurface")
-WIND_CSV = os.path.join(BASE, "cfd", "wind_at_cell_centers.csv")
+# 【已废弃】本脚本建的是 gaden_projects/plant_100m，输入依赖 cfd/site_100m ——
+# 该目录已不存在（现在只有 site_v4 / site_100m_v8），所以这条链路跑不通。
+# 实际在用的是 scripts/v4/make_gaden_project_v4.py 与 scripts/v8/make_gaden_project_v8.py。
+# 原来这里指向 cfd/wind_at_cell_centers.csv（16 MB，无场景后缀），该文件已从仓库移除，
+# 改指 v8 的风场，至少尺寸（100x100）与本脚本的 SITE 一致。
+WIND_CSV = os.path.join(BASE, "cfd", "wind_v8_at_cell_centers.csv")
 PROJ = os.path.join(BASE, "gaden_projects", "plant_100m")
 
 SITE = 100.0

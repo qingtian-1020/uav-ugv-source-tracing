@@ -1434,7 +1434,9 @@
     </frame>
   
     <plugin name='go2_gait_gz::Go2GaitPlugin' filename='go2_gait_gz'>
-      <urdf>/home/cdb/uav_dog_plume/models/go2_legged/go2.urdf</urdf>
+      <!-- model:// 而不是绝对路径：与上面 mesh 的写法一致，由
+           GZ_SIM_RESOURCE_PATH 解析，换一台机器 / 换一个 clone 目录都不会失效 -->
+      <urdf>model://go2_legged/go2.urdf</urdf>
       <command_topic>/b2/cmd_vel</command_topic>
     </plugin>
     <plugin name='gz::sim::systems::PosePublisher' filename='gz-sim-pose-publisher-system'>

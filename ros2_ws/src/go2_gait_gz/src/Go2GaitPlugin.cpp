@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdlib>
 #include <deque>
 #include <fstream>
 #include <memory>
@@ -50,6 +51,45 @@
 
 namespace go2_gait_gz
 {
+///
+/// 把 model:// 形式的资源 URI 解成本机绝对路径。
+///
+/// WHY 不写死绝对路径：这个插件原来把 URDF 默认值写成
+/// /home/<某人>/uav_dog_plume/models/go2_legged/go2.urdf。那台机器上能跑，
+/// 别人 clone 下来以后插件读不到 URDF，会**静默**退化成不控制的狗 ——
+/// 现象是"狗站着不动也不报错"，极难排查。改用 model:// 后与 model.sdf 里
+/// mesh 的写法完全一致，解析源同为 GZ_SIM_RESOURCE_PATH。
+///
+/// 绝对路径仍然原样放行，方便在终端里手工指一个文件做对照实验。
+///
+static std::string ResolveUri(const std::string &_uri)
+{
+  const std::string kPrefix = "model://";
+  if (_uri.rfind(kPrefix, 0) != 0)
+    return _uri;                       // 已经是绝对路径 / 相对路径，原样放行
+
+  const std::string rel = _uri.substr(kPrefix.size());
+  const char *env = std::getenv("GZ_SIM_RESOURCE_PATH");
+  if (!env || !*env)
+    return "";
+
+  // GZ_SIM_RESOURCE_PATH 是冒号分隔的目录表，与 shell 的 PATH 同构。
+  // 直接拼目录而不走 SystemPaths::FindFileURI：gz-common5 里没有再提供
+  // 单例（Instance() 是旧 ignition 的接口），而这里只需要"在哪些目录里找"
+  // 这一件事，显式遍历比依赖库内部的搜索序更可预测。
+  std::stringstream ss(env);
+  std::string dir;
+  while (std::getline(ss, dir, ':'))
+  {
+    if (dir.empty())
+      continue;
+    const std::string cand = dir + "/" + rel;
+    if (std::ifstream(cand).good())
+      return cand;
+  }
+  return "";
+}
+
 class Go2GaitPlugin final
     : public gz::sim::System,
       public gz::sim::ISystemConfigure,
@@ -70,10 +110,20 @@ public:
       return;
     }
 
-    std::string urdfPath = "/home/cdb/uav_dog_plume/models/go2_legged/go2.urdf";
+    // 默认值与 model.sdf 保持一致，都走 model://
+    std::string urdfUri = "model://go2_legged/go2.urdf";
     std::string cmdTopic = "/b2/cmd_vel";
     if (_sdf->HasElement("urdf")) {
-      urdfPath = _sdf->Get<std::string>("urdf");
+      urdfUri = _sdf->Get<std::string>("urdf");
+    }
+    const std::string urdfPath = ResolveUri(urdfUri);
+    if (urdfPath.empty() || !std::ifstream(urdfPath).good()) {
+      // 宁可显式失败也不静默退化：读不到 URDF 时这条狗不会动，
+      // 没有这条日志就只能看到"狗站着不响应指令"。
+      gzerr << "[go2_gait] 找不到 URDF: " << urdfUri
+            << "（解析结果 '" << urdfPath << "'；请确认 GZ_SIM_RESOURCE_PATH 含 models/ 目录）"
+            << std::endl;
+      return;
     }
     if (_sdf->HasElement("command_topic")) {
       cmdTopic = _sdf->Get<std::string>("command_topic");
