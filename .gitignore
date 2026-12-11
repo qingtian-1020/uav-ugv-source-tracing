@@ -71,9 +71,21 @@ gaden_ws/log/
 # site_v4 568M + site_100m_v8 525M，含 polyMesh/faces(56M)、时间步场(75~97M)、
 # processor0-5 并行副本。团队不需要复算 CFD —— 羽流结果已在
 # gaden_projects/*/environment_configurations/config1/simulations 里。
-cfd/site_v4/
-cfd/site_100m_v8/
+cfd/site_v4/*
+cfd/site_100m_v8/*
 cfd/site_100m/
+# 但 constant/triSurface 必须进仓（合计 884K）：
+#   gaden_projects/plant_v4/cad_models/*.stl（9 个）
+#   gaden_projects/plant_100m_v8/cad_models/*.stl（6 个）
+# 都是软链到这里的 triSurface，且被 GADEN 的 config.yaml models 段直接引用。
+# 整目录忽略会让全新 clone 出现 15 个断链 → gaden_preprocessing 报文件缺失，
+# 羽流无法重建（Gazebo 那边却一切正常，很难查）。清理房复现时实测发现。
+!cfd/site_v4/constant/
+cfd/site_v4/constant/*
+!cfd/site_v4/constant/triSurface/
+!cfd/site_100m_v8/constant/
+cfd/site_100m_v8/constant/*
+!cfd/site_100m_v8/constant/triSurface/
 # 但要保留：
 #   cfd/wind_*_at_cell_centers.csv（3×17M）—— gaden_preprocessing 的输入，
 #     是"CFD 风场 → GADEN 羽流"这条链的唯一可复现证据

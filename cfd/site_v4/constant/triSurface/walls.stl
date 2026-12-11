@@ -1,0 +1,674 @@
+solid walls
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex -48.000000 37.750000 0.000000
+      vertex -48.000000 37.750000 3.000000
+      vertex -48.000000 38.250000 3.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex -48.000000 37.750000 0.000000
+      vertex -48.000000 38.250000 3.000000
+      vertex -48.000000 38.250000 0.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 48.000000 37.750000 0.000000
+      vertex 48.000000 38.250000 0.000000
+      vertex 48.000000 38.250000 3.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 48.000000 37.750000 0.000000
+      vertex 48.000000 38.250000 3.000000
+      vertex 48.000000 37.750000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex -48.000000 37.750000 0.000000
+      vertex 48.000000 37.750000 0.000000
+      vertex 48.000000 37.750000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex -48.000000 37.750000 0.000000
+      vertex 48.000000 37.750000 3.000000
+      vertex -48.000000 37.750000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex -48.000000 38.250000 0.000000
+      vertex -48.000000 38.250000 3.000000
+      vertex 48.000000 38.250000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex -48.000000 38.250000 0.000000
+      vertex 48.000000 38.250000 3.000000
+      vertex 48.000000 38.250000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex -48.000000 37.750000 0.000000
+      vertex -48.000000 38.250000 0.000000
+      vertex 48.000000 38.250000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex -48.000000 37.750000 0.000000
+      vertex 48.000000 38.250000 0.000000
+      vertex 48.000000 37.750000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex -48.000000 37.750000 3.000000
+      vertex 48.000000 37.750000 3.000000
+      vertex 48.000000 38.250000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex -48.000000 37.750000 3.000000
+      vertex 48.000000 38.250000 3.000000
+      vertex -48.000000 38.250000 3.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex -48.000000 -38.250000 0.000000
+      vertex -48.000000 -38.250000 3.000000
+      vertex -48.000000 -37.750000 3.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex -48.000000 -38.250000 0.000000
+      vertex -48.000000 -37.750000 3.000000
+      vertex -48.000000 -37.750000 0.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 48.000000 -38.250000 0.000000
+      vertex 48.000000 -37.750000 0.000000
+      vertex 48.000000 -37.750000 3.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 48.000000 -38.250000 0.000000
+      vertex 48.000000 -37.750000 3.000000
+      vertex 48.000000 -38.250000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex -48.000000 -38.250000 0.000000
+      vertex 48.000000 -38.250000 0.000000
+      vertex 48.000000 -38.250000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex -48.000000 -38.250000 0.000000
+      vertex 48.000000 -38.250000 3.000000
+      vertex -48.000000 -38.250000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex -48.000000 -37.750000 0.000000
+      vertex -48.000000 -37.750000 3.000000
+      vertex 48.000000 -37.750000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex -48.000000 -37.750000 0.000000
+      vertex 48.000000 -37.750000 3.000000
+      vertex 48.000000 -37.750000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex -48.000000 -38.250000 0.000000
+      vertex -48.000000 -37.750000 0.000000
+      vertex 48.000000 -37.750000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex -48.000000 -38.250000 0.000000
+      vertex 48.000000 -37.750000 0.000000
+      vertex 48.000000 -38.250000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex -48.000000 -38.250000 3.000000
+      vertex 48.000000 -38.250000 3.000000
+      vertex 48.000000 -37.750000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex -48.000000 -38.250000 3.000000
+      vertex 48.000000 -37.750000 3.000000
+      vertex -48.000000 -37.750000 3.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex -48.250000 -38.000000 0.000000
+      vertex -48.250000 -38.000000 3.000000
+      vertex -48.250000 38.000000 3.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex -48.250000 -38.000000 0.000000
+      vertex -48.250000 38.000000 3.000000
+      vertex -48.250000 38.000000 0.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex -47.750000 -38.000000 0.000000
+      vertex -47.750000 38.000000 0.000000
+      vertex -47.750000 38.000000 3.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex -47.750000 -38.000000 0.000000
+      vertex -47.750000 38.000000 3.000000
+      vertex -47.750000 -38.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex -48.250000 -38.000000 0.000000
+      vertex -47.750000 -38.000000 0.000000
+      vertex -47.750000 -38.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex -48.250000 -38.000000 0.000000
+      vertex -47.750000 -38.000000 3.000000
+      vertex -48.250000 -38.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex -48.250000 38.000000 0.000000
+      vertex -48.250000 38.000000 3.000000
+      vertex -47.750000 38.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex -48.250000 38.000000 0.000000
+      vertex -47.750000 38.000000 3.000000
+      vertex -47.750000 38.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex -48.250000 -38.000000 0.000000
+      vertex -48.250000 38.000000 0.000000
+      vertex -47.750000 38.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex -48.250000 -38.000000 0.000000
+      vertex -47.750000 38.000000 0.000000
+      vertex -47.750000 -38.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex -48.250000 -38.000000 3.000000
+      vertex -47.750000 -38.000000 3.000000
+      vertex -47.750000 38.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex -48.250000 -38.000000 3.000000
+      vertex -47.750000 38.000000 3.000000
+      vertex -48.250000 38.000000 3.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex 47.750000 2.000000 0.000000
+      vertex 47.750000 2.000000 3.000000
+      vertex 47.750000 38.000000 3.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex 47.750000 2.000000 0.000000
+      vertex 47.750000 38.000000 3.000000
+      vertex 47.750000 38.000000 0.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 48.250000 2.000000 0.000000
+      vertex 48.250000 38.000000 0.000000
+      vertex 48.250000 38.000000 3.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 48.250000 2.000000 0.000000
+      vertex 48.250000 38.000000 3.000000
+      vertex 48.250000 2.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex 47.750000 2.000000 0.000000
+      vertex 48.250000 2.000000 0.000000
+      vertex 48.250000 2.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex 47.750000 2.000000 0.000000
+      vertex 48.250000 2.000000 3.000000
+      vertex 47.750000 2.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex 47.750000 38.000000 0.000000
+      vertex 47.750000 38.000000 3.000000
+      vertex 48.250000 38.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex 47.750000 38.000000 0.000000
+      vertex 48.250000 38.000000 3.000000
+      vertex 48.250000 38.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex 47.750000 2.000000 0.000000
+      vertex 47.750000 38.000000 0.000000
+      vertex 48.250000 38.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex 47.750000 2.000000 0.000000
+      vertex 48.250000 38.000000 0.000000
+      vertex 48.250000 2.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex 47.750000 2.000000 3.000000
+      vertex 48.250000 2.000000 3.000000
+      vertex 48.250000 38.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex 47.750000 2.000000 3.000000
+      vertex 48.250000 38.000000 3.000000
+      vertex 47.750000 38.000000 3.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex 47.750000 -38.000000 0.000000
+      vertex 47.750000 -38.000000 3.000000
+      vertex 47.750000 -2.000000 3.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex 47.750000 -38.000000 0.000000
+      vertex 47.750000 -2.000000 3.000000
+      vertex 47.750000 -2.000000 0.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 48.250000 -38.000000 0.000000
+      vertex 48.250000 -2.000000 0.000000
+      vertex 48.250000 -2.000000 3.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 48.250000 -38.000000 0.000000
+      vertex 48.250000 -2.000000 3.000000
+      vertex 48.250000 -38.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex 47.750000 -38.000000 0.000000
+      vertex 48.250000 -38.000000 0.000000
+      vertex 48.250000 -38.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex 47.750000 -38.000000 0.000000
+      vertex 48.250000 -38.000000 3.000000
+      vertex 47.750000 -38.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex 47.750000 -2.000000 0.000000
+      vertex 47.750000 -2.000000 3.000000
+      vertex 48.250000 -2.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex 47.750000 -2.000000 0.000000
+      vertex 48.250000 -2.000000 3.000000
+      vertex 48.250000 -2.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex 47.750000 -38.000000 0.000000
+      vertex 47.750000 -2.000000 0.000000
+      vertex 48.250000 -2.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex 47.750000 -38.000000 0.000000
+      vertex 48.250000 -2.000000 0.000000
+      vertex 48.250000 -38.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex 47.750000 -38.000000 3.000000
+      vertex 48.250000 -38.000000 3.000000
+      vertex 48.250000 -2.000000 3.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex 47.750000 -38.000000 3.000000
+      vertex 48.250000 -2.000000 3.000000
+      vertex 47.750000 -2.000000 3.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex -36.500000 -10.625000 0.000000
+      vertex -36.500000 -10.625000 2.000000
+      vertex -36.500000 -10.375000 2.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex -36.500000 -10.625000 0.000000
+      vertex -36.500000 -10.375000 2.000000
+      vertex -36.500000 -10.375000 0.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex -17.500000 -10.625000 0.000000
+      vertex -17.500000 -10.375000 0.000000
+      vertex -17.500000 -10.375000 2.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex -17.500000 -10.625000 0.000000
+      vertex -17.500000 -10.375000 2.000000
+      vertex -17.500000 -10.625000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex -36.500000 -10.625000 0.000000
+      vertex -17.500000 -10.625000 0.000000
+      vertex -17.500000 -10.625000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex -36.500000 -10.625000 0.000000
+      vertex -17.500000 -10.625000 2.000000
+      vertex -36.500000 -10.625000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex -36.500000 -10.375000 0.000000
+      vertex -36.500000 -10.375000 2.000000
+      vertex -17.500000 -10.375000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex -36.500000 -10.375000 0.000000
+      vertex -17.500000 -10.375000 2.000000
+      vertex -17.500000 -10.375000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex -36.500000 -10.625000 0.000000
+      vertex -36.500000 -10.375000 0.000000
+      vertex -17.500000 -10.375000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex -36.500000 -10.625000 0.000000
+      vertex -17.500000 -10.375000 0.000000
+      vertex -17.500000 -10.625000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex -36.500000 -10.625000 2.000000
+      vertex -17.500000 -10.625000 2.000000
+      vertex -17.500000 -10.375000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex -36.500000 -10.625000 2.000000
+      vertex -17.500000 -10.375000 2.000000
+      vertex -36.500000 -10.375000 2.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex -9.500000 -1.625000 0.000000
+      vertex -9.500000 -1.625000 2.000000
+      vertex -9.500000 -1.375000 2.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex -9.500000 -1.625000 0.000000
+      vertex -9.500000 -1.375000 2.000000
+      vertex -9.500000 -1.375000 0.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 9.500000 -1.625000 0.000000
+      vertex 9.500000 -1.375000 0.000000
+      vertex 9.500000 -1.375000 2.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 9.500000 -1.625000 0.000000
+      vertex 9.500000 -1.375000 2.000000
+      vertex 9.500000 -1.625000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex -9.500000 -1.625000 0.000000
+      vertex 9.500000 -1.625000 0.000000
+      vertex 9.500000 -1.625000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex -9.500000 -1.625000 0.000000
+      vertex 9.500000 -1.625000 2.000000
+      vertex -9.500000 -1.625000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex -9.500000 -1.375000 0.000000
+      vertex -9.500000 -1.375000 2.000000
+      vertex 9.500000 -1.375000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex -9.500000 -1.375000 0.000000
+      vertex 9.500000 -1.375000 2.000000
+      vertex 9.500000 -1.375000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex -9.500000 -1.625000 0.000000
+      vertex -9.500000 -1.375000 0.000000
+      vertex 9.500000 -1.375000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex -9.500000 -1.625000 0.000000
+      vertex 9.500000 -1.375000 0.000000
+      vertex 9.500000 -1.625000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex -9.500000 -1.625000 2.000000
+      vertex 9.500000 -1.625000 2.000000
+      vertex 9.500000 -1.375000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex -9.500000 -1.625000 2.000000
+      vertex 9.500000 -1.375000 2.000000
+      vertex -9.500000 -1.375000 2.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex 17.500000 -10.625000 0.000000
+      vertex 17.500000 -10.625000 2.000000
+      vertex 17.500000 -10.375000 2.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex 17.500000 -10.625000 0.000000
+      vertex 17.500000 -10.375000 2.000000
+      vertex 17.500000 -10.375000 0.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 36.500000 -10.625000 0.000000
+      vertex 36.500000 -10.375000 0.000000
+      vertex 36.500000 -10.375000 2.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 36.500000 -10.625000 0.000000
+      vertex 36.500000 -10.375000 2.000000
+      vertex 36.500000 -10.625000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex 17.500000 -10.625000 0.000000
+      vertex 36.500000 -10.625000 0.000000
+      vertex 36.500000 -10.625000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex 17.500000 -10.625000 0.000000
+      vertex 36.500000 -10.625000 2.000000
+      vertex 17.500000 -10.625000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex 17.500000 -10.375000 0.000000
+      vertex 17.500000 -10.375000 2.000000
+      vertex 36.500000 -10.375000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex 17.500000 -10.375000 0.000000
+      vertex 36.500000 -10.375000 2.000000
+      vertex 36.500000 -10.375000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex 17.500000 -10.625000 0.000000
+      vertex 17.500000 -10.375000 0.000000
+      vertex 36.500000 -10.375000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex 17.500000 -10.625000 0.000000
+      vertex 36.500000 -10.375000 0.000000
+      vertex 36.500000 -10.625000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex 17.500000 -10.625000 2.000000
+      vertex 36.500000 -10.625000 2.000000
+      vertex 36.500000 -10.375000 2.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex 17.500000 -10.625000 2.000000
+      vertex 36.500000 -10.375000 2.000000
+      vertex 17.500000 -10.375000 2.000000
+    endloop
+  endfacet
+endsolid walls
